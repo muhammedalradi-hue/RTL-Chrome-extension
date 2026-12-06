@@ -16,7 +16,7 @@ sized to the page. Every feature acts only on the tab the user invokes it on.
 ## Permission: activeTab
 
 Used to apply the RTL fix to the page the user is currently viewing, at the
-moment they use a tool in the panel the toolbar icon opens, a keyboard
+moment they use a tool in the panel the toolbar icon opens, the magic-fill
 shortcut, or an item in the page's right-click menu. The
 extension never touches a tab the user has not explicitly invoked it on, and it
 does not read or transmit page content.
@@ -27,7 +27,8 @@ The RTL fix is a content script plus a stylesheet that must run inside the page
 in order to change text direction and alignment. `scripting` is used to inject
 them into the current tab when the user turns the fix on in the panel, and to register the
 same content script (`registerContentScripts`) for the specific sites the user
-has chosen to always enable. Nothing is injected into any other site.
+has chosen to always enable. Magic fill and capture inject their scripts into
+the current tab only when the user invokes them. Nothing is injected into any other site.
 
 ## Permission: contextMenus
 
@@ -73,8 +74,8 @@ with a filename derived from the page title. It is not used for anything else.
 ## Host permissions (optional_host_permissions: `*://*/*`)
 
 The extension requests no host permission at install time. Host access is
-optional and requested one site at a time: when the user pins a site via the
-right-click menu, the extension calls `chrome.permissions.request()` for that
+optional and requested one site at a time: when the user turns on the "always
+on this site" switch in the toolbar panel, the extension calls `chrome.permissions.request()` for that
 single origin only, so it can inject the RTL fix automatically on later visits
 to that site. Removing the site from the options page revokes that permission
 again. The broad `*://*/*` pattern appears only as the optional pool that these
@@ -104,7 +105,7 @@ address, phone, ID or passport numbers the user chose to save) is stored only
 in the user's own browser (`chrome.storage.sync`, i.e. the user's Chrome sync)
 and is never transmitted to the developer or to Gemini. In the dashboard's
 data form, tick "Personally identifiable information" (stored locally, user
-provided), and link the privacy policy, which says the same. Certify all three statements:
+provided) and "Website content" (field descriptions sent to Gemini), and link the privacy policy, which says the same. Certify all three statements:
 
 - I do not sell or transfer user data to third parties, outside of the approved
   use cases.
