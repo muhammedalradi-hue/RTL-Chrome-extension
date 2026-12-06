@@ -119,6 +119,7 @@ const PROFILE = [
     const page = await ctx.newPage();
     await page.setViewportSize({ width: 1280, height: 800 });
     await page.goto(base + "/demo.html");
+    await page.fill("#b", "أقرأ كثيرًا في التاريخ والسير، وأبحث عن مجموعة أناقش معها");
     await page.focus("#b");
     const tab = await tabOf(base + "/demo.html");
     await sw.evaluate(async ({ t, state }) => {
