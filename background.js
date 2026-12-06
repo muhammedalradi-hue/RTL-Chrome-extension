@@ -562,7 +562,6 @@ async function savePageAsPdf(tab) {
 
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === "magic-fill") magicFill(tab);
-  else if (command === "toggle-rtl") toggleRtl(tab);
 });
 
 // ===== قائمة الزر الأيمن =====
@@ -669,7 +668,7 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   return true;
 });
 
-// يقلب تصحيح الاتجاه في التبويب: من اللوحة أو من الاختصار.
+// يقلب تصحيح الاتجاه في التبويب الحالي، من لوحة الأيقونة.
 async function toggleRtl(tab) {
   // لا نعتمد على tab.url؛ قد لا يرسله Chrome قبل منح activeTab بالكامل.
   // نحاول الحقن مباشرة، وسترفضه فقط الصفحات المحمية مثل chrome:// والمتجر.

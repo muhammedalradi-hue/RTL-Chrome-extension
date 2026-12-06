@@ -27,9 +27,6 @@
   "commands": {
     "magic-fill": {
       "description": "الملء السحري"
-    },
-    "toggle-rtl": {
-      "description": "تصحيح اتجاه النص العربي"
     }
   },
   "options_ui": {

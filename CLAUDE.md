@@ -14,7 +14,7 @@ The line above imports the shared governance (git workflow, reviews, user-facing
 - `popup.html/js/css`: the panel the toolbar icon opens, every tool listed directly in two sections (forms, page tools) plus settings; the icon's right-click menu is left to Chrome.
 - `background.js` (service worker): the panel's actions and the in-page context menu, pinned sites in `chrome.storage`, PDF export through the `debugger` and `downloads` permissions.
 - `content.js` + `content.css`: detect Arabic text and apply the RTL fixes on the page.
-- `options.html/js/css`: settings in the panel's sections: forms (profile, fill shortcut, Gemini key) and page tools (pinned sites, fix shortcut).
+- `options.html/js/css`: settings in the panel's sections: forms (profile, fill shortcut, Gemini key) and page tools (pinned sites).
 - `storage.js`, `classify.js`, `fill.js`, `magic.js`, `panel.js`: magic fill and capture; Gemini matches fields by meaning with the user's own key.
 - Deployment: load unpacked from `chrome://extensions` (developer mode) or publish to the Chrome Web Store; bump `version` in `manifest.json` with every release.
 

@@ -38,11 +38,11 @@ and save them, and "Save page as PDF", which exports the page being viewed.
 The extension's toolbar icon opens a panel listing the same tools; its own
 right-click menu is left as Chrome's default.
 
-## Commands (keyboard shortcuts)
+## Commands (keyboard shortcut)
 
-Two commands with no default key, which the user may assign in
-`chrome://extensions/shortcuts`: "Magic fill" and "Fix Arabic text direction"
-(`toggle-rtl`). Invoking either grants `activeTab` for the current tab only.
+One command with no default key, "Magic fill", which the user may assign in
+`chrome://extensions/shortcuts`. Invoking it grants `activeTab` for the current
+tab only.
 
 ## Permission: storage
 

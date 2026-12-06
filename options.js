@@ -261,12 +261,10 @@ async function setupShortcuts() {
     commands = await chrome.commands.getAll();
   } catch (_) {}
   $("shortcut-fill").textContent = commands.find((c) => c.name === "magic-fill")?.shortcut || "غير محدد";
-  $("shortcut-rtl").textContent = commands.find((c) => c.name === "toggle-rtl")?.shortcut || "غير محدد";
 }
 
 const openShortcuts = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 $("shortcut-fill-btn").addEventListener("click", openShortcuts);
-$("shortcut-rtl-btn").addEventListener("click", openShortcuts);
 // يعود المستخدم من صفحة الاختصارات إلى هذه الصفحة.
 window.addEventListener("focus", setupShortcuts);
 
