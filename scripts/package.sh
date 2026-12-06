@@ -3,11 +3,16 @@
 # دون المستودع والوثائق ونصوص المتجر.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-VERSION=$(python3 -c "import json;print(json.load(open('manifest.json'))['version'])")
+VERSION=$(node -p "require('./manifest.json').version")
 OUT="release/mango-tools-${VERSION}.zip"
 mkdir -p release
 rm -f "$OUT"
-zip -q -X -r "$OUT" manifest.json background.js storage.js classify.js magic.js fill.js panel.js content.js content.css options.html options.css options.js popup.html popup.css popup.js icons \
-  -x '*.DS_Store' '*/.*'
+FILES=(manifest.json background.js storage.js classify.js magic.js fill.js panel.js content.js content.css options.html options.css options.js popup.html popup.css popup.js icons)
+if command -v zip >/dev/null; then
+  zip -q -X -r "$OUT" "${FILES[@]}" -x '*.DS_Store' '*/.*'
+else
+  # على Windows لا يوجد zip، وtar المرفق بالنظام يكتب Zip.
+  /c/Windows/System32/tar.exe -a -c -f "$OUT" --exclude '.*' "${FILES[@]}"
+fi
 echo "$OUT"
 unzip -l "$OUT"
