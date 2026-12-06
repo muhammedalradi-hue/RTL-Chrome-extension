@@ -76,7 +76,7 @@ async function renderProfile() {
         "li",
         {},
         el("span", { class: "kind" }, kindName(e)),
-        el("bdi", { class: "value", dir: "auto" }, e.value),
+        el("span", { class: "value" }, el("bdi", { dir: /\p{L}/u.test(e.value) ? "auto" : "ltr" }, e.value)),
         el(
           "span",
           { class: "actions" },
@@ -315,24 +315,25 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes[MangoStore.DICT_LANG]) langSelect.value = changes[MangoStore.DICT_LANG].newValue === "en" ? "en" : "ar";
 });
 
-// القسم الظاهر يُعلَّم في شريط التنقل.
+// القسم الظاهر يُعلَّم في شريط التنقل: آخر قسم بلغ أعلى الصفحة.
 const navLinks = [...document.querySelectorAll("nav a")];
-const observer = new IntersectionObserver(
-  (entries) => {
-    for (const en of entries) {
-      if (!en.isIntersecting) continue;
-      for (const a of navLinks) a.setAttribute("aria-current", a.getAttribute("href") === "#" + en.target.id ? "true" : "false");
-    }
-  },
-  { rootMargin: "-80px 0px -60% 0px" }
-);
-for (const s of document.querySelectorAll("main > section")) observer.observe(s);
+const sections = [...document.querySelectorAll("main > section")];
+function markNav() {
+  const bottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+  let current = sections[0];
+  for (const s of sections) if (s.getBoundingClientRect().top <= 120) current = s;
+  if (bottom) current = sections[sections.length - 1];
+  for (const a of navLinks) a.setAttribute("aria-current", a.getAttribute("href") === "#" + current.id ? "true" : "false");
+}
+addEventListener("scroll", markNav, { passive: true });
+addEventListener("resize", markNav);
+markNav();
 
 (async () => {
   await MangoStore.migrateToSync().catch(() => {});
   setupAddForm();
-  renderProfile();
-  renderSites();
+  await Promise.all([renderProfile(), renderSites()]);
+  markNav();
   setupGrant();
   setupDictation();
   setupMic();

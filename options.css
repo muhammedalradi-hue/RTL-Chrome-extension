@@ -74,6 +74,7 @@ nav {
 }
 
 nav a {
+  white-space: nowrap;
   color: var(--muted);
   text-decoration: none;
   padding: 8px 12px;
@@ -238,6 +239,7 @@ button.small {
 
 .value {
   overflow-wrap: anywhere;
+  text-align: start;
 }
 
 .actions {
@@ -401,6 +403,21 @@ kbd {
   }
 
   .add > * {
+    flex: 1 1 100%;
+  }
+
+  .row {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+
+  .row-name {
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+
+  .edit-row select,
+  .edit-row input {
     flex: 1 1 100%;
   }
 
