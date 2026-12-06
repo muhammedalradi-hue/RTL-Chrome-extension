@@ -299,11 +299,13 @@ async function setupShortcuts() {
   } catch (_) {}
   $("shortcut").textContent = commands.find((c) => c.name === "dictate")?.shortcut || "غير محدد";
   $("shortcut-fill").textContent = commands.find((c) => c.name === "magic-fill")?.shortcut || "غير محدد";
+  $("shortcut-rtl").textContent = commands.find((c) => c.name === "toggle-rtl")?.shortcut || "غير محدد";
 }
 
 const openShortcuts = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
 $("shortcut-btn").addEventListener("click", openShortcuts);
 $("shortcut-fill-btn").addEventListener("click", openShortcuts);
+$("shortcut-rtl-btn").addEventListener("click", openShortcuts);
 // يعود المستخدم من صفحة الاختصارات إلى هذه الصفحة.
 window.addEventListener("focus", setupShortcuts);
 

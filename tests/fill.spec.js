@@ -266,3 +266,42 @@ test("صفحة الإعدادات: إضافة وتعديل وحذف عنصر ف�
   await expect(page.locator("#dictation")).toBeVisible();
   await page.close();
 });
+
+test("لوحة الأيقونة: الأدوات ظاهرة مباشرة، والتصحيح والتشغيل الدائم يعملان", async () => {
+  await resetStores();
+  const article = await context.newPage();
+  await article.goto(`${base}/article.html`);
+  const target = await sw.evaluate(async (url) => {
+    const [t] = await chrome.tabs.query({ url });
+    return { id: t.id, url: t.url };
+  }, `${base}/article.html`);
+
+  const id = sw.url().split("/")[2];
+  const popup = await context.newPage();
+  // اللوحة الحقيقية تسأل عن التبويب النشط؛ هنا نوجّهها إلى صفحة المقال.
+  await popup.addInitScript((t) => {
+    chrome.tabs.query = async () => [t];
+  }, target);
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+
+  for (const name of ["الملء السحري", "الالتقاط السحري", "تصحيح اتجاه النص العربي", "تشغيل دائمًا على هذا الموقع", "حفظ الصفحة PDF", "إملاء", "الإعدادات"]) {
+    await expect(popup.getByRole(/^(تصحيح|تشغيل)/.test(name) ? "switch" : "button", { name })).toBeEnabled();
+  }
+  await expect(popup.locator("#blocked")).toBeHidden();
+
+  const rtl = popup.getByRole("switch", { name: "تصحيح اتجاه النص العربي" });
+  await expect(rtl).toHaveAttribute("aria-checked", "false");
+  await rtl.click();
+  await expect(rtl).toHaveAttribute("aria-checked", "true");
+  expect(await sw.evaluate((tabId) => getTabState(tabId), target.id)).toBe(true);
+
+  await popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" }).click();
+  await expect(popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" })).toHaveAttribute("aria-checked", "true");
+  expect(await sw.evaluate(() => MangoStore.getSites())).toEqual(["http://127.0.0.1/*"]);
+
+  await popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" }).click();
+  await expect(popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" })).toHaveAttribute("aria-checked", "false");
+  expect(await sw.evaluate(() => MangoStore.getSites())).toEqual([]);
+  await popup.close();
+  await article.close();
+});

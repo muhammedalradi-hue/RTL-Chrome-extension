@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>إعدادات Mango Tools</title>
-    <meta name="description" content="إعدادات Mango Tools: الملف الشخصي والإملاء والمواقع الدائمة." />
+    <meta name="description" content="إعدادات Mango Tools: ملء النماذج وأدوات الصفحة والإملاء." />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
@@ -20,22 +20,45 @@
 
     <main class="wrap">
       <div id="home" class="view">
-        <ul class="menu">
-          <li>
-            <a href="#profile" class="go">
-              <span class="go-name">الملف الشخصي</span>
-              <span id="profile-state" class="go-state"></span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-            </a>
-          </li>
-          <li>
-            <a href="#sites" class="go">
-              <span class="go-name">المواقع الدائمة</span>
-              <span id="sites-state" class="go-state"></span>
-              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
-            </a>
-          </li>
-        </ul>
+        <section id="forms" class="block" aria-labelledby="forms-h">
+          <h2 id="forms-h">ملء النماذج</h2>
+          <ul class="menu">
+            <li>
+              <a href="#profile" class="go">
+                <span class="go-name">الملف الشخصي</span>
+                <span id="profile-state" class="go-state"></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </a>
+            </li>
+          </ul>
+          <div class="rows">
+            <div class="row">
+              <span class="row-name">اختصار الملء</span>
+              <kbd id="shortcut-fill" dir="ltr"></kbd>
+              <button id="shortcut-fill-btn" type="button">تغيير</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="page-tools" class="block" aria-labelledby="page-tools-h">
+          <h2 id="page-tools-h">أدوات الصفحة</h2>
+          <ul class="menu">
+            <li>
+              <a href="#sites" class="go">
+                <span class="go-name">المواقع الدائمة</span>
+                <span id="sites-state" class="go-state"></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </a>
+            </li>
+          </ul>
+          <div class="rows">
+            <div class="row">
+              <span class="row-name">اختصار التصحيح</span>
+              <kbd id="shortcut-rtl" dir="ltr"></kbd>
+              <button id="shortcut-rtl-btn" type="button">تغيير</button>
+            </div>
+          </div>
+        </section>
 
         <section id="dictation" class="block" aria-labelledby="dictation-h">
           <h2 id="dictation-h">الإملاء</h2>
@@ -78,11 +101,6 @@
             <span class="row-name">اختصار الإملاء</span>
             <kbd id="shortcut" dir="ltr"></kbd>
             <button id="shortcut-btn" type="button">تغيير</button>
-          </div>
-          <div class="row">
-            <span class="row-name">اختصار الملء</span>
-            <kbd id="shortcut-fill" dir="ltr"></kbd>
-            <button id="shortcut-fill-btn" type="button">تغيير</button>
           </div>
         </div>
         </section>

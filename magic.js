@@ -321,7 +321,8 @@ ${f.maxLength ? `لا يتجاوز ${f.maxLength} حرفًا.` : "فقرة قص�
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
-  if (!String(msg?.type || "").startsWith("mango-") || msg.type === "mango-panel") return;
+  // رسائل اللوحة داخل الصفحة فقط؛ غيرها (مثل لوحة الأيقونة) لها مستمعها.
+  if (!["mango-save", "mango-generate", "mango-open-settings", "mango-capture-now"].includes(msg?.type)) return;
   const tabId = sender?.tab?.id;
   if (tabId == null) return;
   (async () => {
@@ -343,8 +344,6 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
         magicCapture(sender.tab);
         sendResponse({ ok: true });
         break;
-      default:
-        sendResponse(null);
     }
   })();
   return true;

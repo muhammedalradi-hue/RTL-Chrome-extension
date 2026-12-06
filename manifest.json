@@ -16,7 +16,8 @@
     "*://*/*"
   ],
   "action": {
-    "default_title": "تشغيل إصلاح RTL",
+    "default_title": "Mango Tools",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/off-16.png",
       "32": "icons/off-32.png",
@@ -33,6 +34,9 @@
     },
     "magic-fill": {
       "description": "الملء السحري"
+    },
+    "toggle-rtl": {
+      "description": "تصحيح اتجاه النص العربي"
     }
   },
   "options_ui": {

@@ -75,6 +75,29 @@ const PROFILE = [
       await p.close();
     }
   }
+  // لوحة الأيقونة: على صفحة مقال، وعلى صفحة لا تعمل فيها الأدوات.
+  {
+    const art = await ctx.newPage();
+    await art.goto(`${base}/article.html`);
+    const t = await tabOf(`${base}/article.html`);
+    for (const [label, target] of [["", { id: t.id, url: t.url }], ["blocked-", { id: t.id, url: "chrome://newtab/" }]]) {
+      for (const scheme of ["light", "dark"]) {
+        const p = await ctx.newPage();
+        await p.setViewportSize({ width: 320, height: 520 });
+        await p.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+        await p.addInitScript((tt) => {
+          chrome.tabs.query = async () => [tt];
+        }, target);
+        await p.goto(`chrome-extension://${id}/popup.html`);
+        if (!label && scheme === "light") await p.getByRole("switch", { name: "تصحيح اتجاه النص العربي" }).click();
+        await p.waitForTimeout(300);
+        await p.screenshot({ path: path.join(OUT, `popup-${label}${scheme}.png`), fullPage: true });
+        await p.close();
+      }
+    }
+    await art.close();
+  }
+
   // تحرير وتأكيد حذف
   {
     const p = await shoot("settings-edit-light", `chrome-extension://${id}/options.html#profile`, { width: 1280, height: 800 }, "light", async (pg) => {

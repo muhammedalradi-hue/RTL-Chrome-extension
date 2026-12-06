@@ -91,7 +91,7 @@ h1 {
 
 .menu {
   list-style: none;
-  margin: 0 0 48px;
+  margin: 0;
   padding: 0;
   border-block-start: 1px solid var(--line);
 }
@@ -410,6 +410,10 @@ button.small {
 
 .rows {
   border-block-start: 1px solid var(--line);
+}
+
+.menu + .rows {
+  border-block-start: 0;
 }
 
 .row {

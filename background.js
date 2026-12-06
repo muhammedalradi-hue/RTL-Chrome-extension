@@ -22,15 +22,7 @@ const ICONS = {
 };
 
 const STORAGE_KEY = "alwaysOnSites";
-const MENU_ALWAYS = "crtl-always-on-site";
-const MENU_MANAGE = "crtl-manage-sites";
-const MENU_PDF = "crtl-save-pdf";
 const MENU_PDF_PAGE = "crtl-save-pdf-page";
-const MENU_RTL = "crtl-toggle";
-const GROUP_FORMS = "mango-group-forms";
-const GROUP_PAGE = "mango-group-page";
-const MENU_FILL_ACTION = "mango-fill-action";
-const MENU_CAPTURE_ACTION = "mango-capture-action";
 const SCRIPT_ID = "crtl-always-on";
 
 // ===== المواقع الدائمة =====
@@ -132,7 +124,7 @@ async function updateAction(enabled, tabId) {
     });
     await chrome.action.setTitle({
       ...target,
-      title: enabled ? "إيقاف إصلاح RTL" : "تشغيل إصلاح RTL",
+      title: enabled ? "Mango Tools: الاتجاه مصحّح" : "Mango Tools",
     });
     // الأيقونة الملوّنة تعني التشغيل والرمادية الإيقاف، فلا علامة فوقها.
     // النص الفارغ يمسح أيضًا شارة «PDF» بعد انتهاء الحفظ.
@@ -778,6 +770,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === COMMAND_DICTATE) toggleDictation(tab);
+  else if (command === "toggle-rtl") toggleRtl(tab);
   else if (command === "magic-fill") magicFill(tab);
 });
 
@@ -792,21 +785,11 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
 // ===== قائمة الزر الأيمن =====
 
+// قائمة الأيقونة بالزر الأيمن تبقى قائمة Chrome المعتادة، والأدوات في اللوحة
+// التي تفتح بالضغط على الأيقونة. هنا عناصر الزر الأيمن داخل الصفحة فقط.
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    // قائمة الأيقونة: قسمان بحسب الميزة، ثم الإعدادات.
-    const menu = (id, title, contexts, extra = {}) => chrome.contextMenus.create({ id, title, contexts, ...extra });
-    menu(GROUP_FORMS, "ملء النماذج", ["action"]);
-    menu(MENU_FILL_ACTION, "الملء السحري", ["action"], { parentId: GROUP_FORMS });
-    menu(MENU_CAPTURE_ACTION, "الالتقاط السحري", ["action"], { parentId: GROUP_FORMS });
-    menu(GROUP_PAGE, "أدوات الصفحة", ["action"]);
-    menu(MENU_RTL, "تصحيح اتجاه النص العربي", ["action"], { parentId: GROUP_PAGE });
-    menu(MENU_ALWAYS, "تشغيل دائمًا على هذا الموقع", ["action"], { parentId: GROUP_PAGE, type: "checkbox", checked: false });
-    menu("sep-page", "", ["action"], { parentId: GROUP_PAGE, type: "separator" });
-    menu(MENU_PDF, "حفظ الصفحة PDF", ["action"], { parentId: GROUP_PAGE });
-    menu("sep-1", "", ["action"], { type: "separator" });
-    menu(MENU_MANAGE, "الإعدادات", ["action"]);
-    // داخل الصفحة
+    const menu = (id, title, contexts) => chrome.contextMenus.create({ id, title, contexts });
     menu(MENU_FILL, "الملء السحري", ["page", "editable"]);
     menu(MENU_CAPTURE, "الالتقاط السحري", ["page", "editable"]);
     menu(MENU_PDF_PAGE, "حفظ الصفحة PDF", ["page"]);
@@ -814,48 +797,22 @@ function createMenus() {
   });
 }
 
-async function refreshMenuForTab(tab) {
-  let checked = false;
-  if (tab?.url) checked = await isAlwaysOn(tab.url);
-  try {
-    await chrome.contextMenus.update(MENU_ALWAYS, { checked });
-  } catch (_) {}
-}
-
-async function refreshMenuForActiveTab() {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    await refreshMenuForTab(tab);
-  } catch (_) {}
-}
-
 function openGrantPage(pattern) {
   const url = chrome.runtime.getURL(`options.html?grant=${encodeURIComponent(pattern)}`);
   chrome.tabs.create({ url });
 }
 
+// الإذن طلبته اللوحة نفسها (تحتاج لمسة المستخدم)، وهنا يُضاف الموقع.
 async function enableSite(pattern, tab) {
-  let granted = false;
-  try {
-    granted = await chrome.permissions.request({ origins: [pattern] });
-  } catch (_) {
-    // بعض إصدارات Chrome لا تسمح بطلب الإذن من عامل الخدمة مباشرة
-    granted = await hasOriginPermission(pattern);
-  }
-
-  if (!granted) {
-    try {
-      await chrome.contextMenus.update(MENU_ALWAYS, { checked: false });
-    } catch (_) {}
-    openGrantPage(pattern);
-    return;
-  }
-
+  if (!(await hasOriginPermission(pattern))) return false;
   const sites = await getSites();
-  sites.push(pattern);
-  await setSites(sites);
+  if (!sites.includes(pattern)) {
+    sites.push(pattern);
+    await setSites(sites);
+  }
   await syncRegistration();
   await applyToTab(tab?.id, true);
+  return true;
 }
 
 async function disableSite(pattern, tab) {
@@ -869,51 +826,72 @@ async function disableSite(pattern, tab) {
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === MENU_MANAGE) {
-    chrome.runtime.openOptionsPage();
-    return;
-  }
-  if (info.menuItemId === MENU_PDF || info.menuItemId === MENU_PDF_PAGE) {
-    await savePageAsPdf(tab);
-    return;
-  }
-  if (info.menuItemId === MENU_RTL) {
-    await toggleRtl(tab);
-    return;
-  }
-  if (info.menuItemId === MENU_FILL || info.menuItemId === MENU_FILL_ACTION) {
-    await magicFill(tab);
-    return;
-  }
-  if (info.menuItemId === MENU_CAPTURE || info.menuItemId === MENU_CAPTURE_ACTION) {
-    await magicCapture(tab);
-    return;
-  }
-  if (info.menuItemId === MENU_DICTATE) {
-    await toggleDictation(tab, info.frameId);
-    return;
-  }
-  if (info.menuItemId !== MENU_ALWAYS) return;
-
-  const url = info.pageUrl || (await resolveTabUrl(tab));
-  const pattern = patternFromUrl(url);
-  if (!pattern) {
-    // صفحات محمية مثل chrome:// أو متجر الإضافات
-    try {
-      await chrome.contextMenus.update(MENU_ALWAYS, { checked: false });
-    } catch (_) {}
-    return;
-  }
-
-  if (info.checked) await enableSite(pattern, tab);
-  else await disableSite(pattern, tab);
+  if (info.menuItemId === MENU_PDF_PAGE) await savePageAsPdf(tab);
+  else if (info.menuItemId === MENU_FILL) await magicFill(tab);
+  else if (info.menuItemId === MENU_CAPTURE) await magicCapture(tab);
+  else if (info.menuItemId === MENU_DICTATE) await toggleDictation(tab, info.frameId);
 });
 
-// ===== الضغط على الأيقونة =====
+// ===== لوحة الأيقونة =====
 
-chrome.action.onClicked.addListener((tab) => toggleRtl(tab));
+// موقع طلبت اللوحة إذنه: إن أُغلقت اللوحة قبل أن تسمع الجواب نكمل نحن.
+let pendingSite = null;
 
-// يقلب إصلاح الاتجاه في التبويب: من الأيقونة أو من «أدوات الصفحة».
+async function popupState(tabId, url) {
+  const pattern = patternFromUrl(url);
+  return {
+    pattern,
+    rtl: tabId != null && pattern ? await getTabState(tabId) : false,
+    always: pattern ? await isAlwaysOn(url) : false,
+  };
+}
+
+async function runTool(tool, tabId, pattern) {
+  let tab;
+  try {
+    tab = await chrome.tabs.get(tabId);
+  } catch (_) {
+    return;
+  }
+  switch (tool) {
+    case "rtl":
+      return toggleRtl(tab);
+    case "always-pending":
+      pendingSite = { pattern, tabId };
+      return;
+    case "always-on":
+      pendingSite = null;
+      return enableSite(pattern, tab);
+    case "always-off":
+      return disableSite(pattern, tab);
+    case "pdf":
+      return savePageAsPdf(tab);
+    case "fill":
+      return magicFill(tab);
+    case "capture":
+      return magicCapture(tab);
+    case "dictate":
+      return toggleDictation(tab);
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === "mango-popup-state") {
+    popupState(msg.tabId, msg.url).then(sendResponse);
+    return true;
+  }
+  if (msg?.type !== "mango-run") return;
+  const run = runTool(msg.tool, msg.tabId, msg.pattern);
+  // الأدوات التي تغلق اللوحة لا تنتظر انتهاءها؛ المفاتيح تنتظر لتعرض الحالة الجديدة.
+  if (!msg.wait) {
+    sendResponse({ ok: true });
+    return;
+  }
+  run.then(() => popupState(msg.tabId, msg.url)).then(sendResponse);
+  return true;
+});
+
+// يقلب تصحيح الاتجاه في التبويب: من اللوحة أو من الاختصار.
 async function toggleRtl(tab) {
   // لا نعتمد على tab.url؛ قد لا يرسله Chrome قبل منح activeTab بالكامل.
   // نحاول الحقن مباشرة، وسترفضه فقط الصفحات المحمية مثل chrome:// والمتجر.
@@ -963,7 +941,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status === "loading") {
     const on = url ? await isAlwaysOn(url) : false;
     await updateAction(on, tabId);
-    if (tab?.active) await refreshMenuForTab({ ...tab, url });
     return;
   }
 
@@ -976,8 +953,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   }
 });
 
-chrome.tabs.onActivated.addListener(() => refreshMenuForActiveTab());
-chrome.windows?.onFocusChanged?.addListener(() => refreshMenuForActiveTab());
 
 // إن سحب المستخدم الإذن من إعدادات Chrome نُسقط الموقع من القائمة
 chrome.permissions.onRemoved.addListener(async (permissions) => {
@@ -987,11 +962,17 @@ chrome.permissions.onRemoved.addListener(async (permissions) => {
   const kept = sites.filter((p) => !removed.includes(p));
   if (kept.length !== sites.length) await setSites(kept);
   await syncRegistration();
-  await refreshMenuForActiveTab();
 });
 
 // إن مُنح إذن موقع من صفحة الإعدادات نحدّث التسجيل فورًا
-chrome.permissions.onAdded.addListener(async () => {
+chrome.permissions.onAdded.addListener(async (permissions) => {
+  const site = pendingSite;
+  if (site && permissions?.origins?.includes(site.pattern)) {
+    pendingSite = null;
+    try {
+      await enableSite(site.pattern, await chrome.tabs.get(site.tabId));
+    } catch (_) {}
+  }
   await syncRegistration();
   await applyToOpenTabs();
 });
@@ -999,7 +980,6 @@ chrome.permissions.onAdded.addListener(async () => {
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== "sync" || !changes[STORAGE_KEY]) return;
   syncRegistration().then(applyToOpenTabs);
-  refreshMenuForActiveTab();
 });
 
 chrome.runtime.onInstalled.addListener(() => {
