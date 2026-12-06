@@ -30,7 +30,9 @@ has chosen to always enable. Nothing is injected into any other site.
 
 ## Permission: contextMenus
 
-Adds a "Dictate" item on editable fields, which starts and stops dictation in
+Adds "Magic fill" and "Magic capture" items (on the page and on the toolbar
+icon), which fill the form on the current page from the user's saved profile,
+or read the filled fields so the user can review and save them. Adds a "Dictate" item on editable fields, which starts and stops dictation in
 that field. Also adds a right-click menu on the extension's own toolbar icon with three items:
 "Always run on this site" — a checkbox that pins the RTL fix to the site the
 user is currently on — "Save page as PDF", and "Manage pinned sites", which
@@ -56,11 +58,13 @@ field of the current tab. Invoking it grants `activeTab` for that tab only.
 
 ## Permission: storage
 
-Stores in `chrome.storage.local`: the list of site match patterns the user has
-explicitly pinned (for example `https://example.com/*`), so the extension knows
-which sites to enable automatically after a restart; and, if the user sets up
-dictation, their own Gemini API key and dictation language. No browsing history
-or page content is stored.
+`chrome.storage.sync` holds the list of site match patterns the user has
+explicitly pinned (for example `https://example.com/*`), the dictation
+language, and the form-fill profile the user saved themselves (each entry
+reviewed before saving, editable and deletable on the options page), so they
+follow the user across their own signed-in Chrome devices.
+`chrome.storage.local` holds only the user's own Gemini API key, which never
+syncs. No browsing history or page content is stored.
 
 ## Permission: debugger
 
@@ -96,14 +100,25 @@ from a remote source.
 
 ## Data usage
 
-The developer collects no user data and runs no server. The only data that
-leaves the browser is the voice recording during dictation, sent directly from
-the user's browser to Google's Gemini API (`generativelanguage.googleapis.com`)
-with the user's own API key, solely to transcribe it into the field the user is
-typing in. The recording is not stored after the text comes back. Declare it in
-the form accordingly (the dashboard asks which data types are handled; voice
-input belongs under user-provided content), and link a privacy policy that
-says the same. Certify all three statements:
+The developer collects no user data and runs no server. Data leaves the
+browser only in these user-started actions, sent directly from the user's
+browser to Google's Gemini API (`generativelanguage.googleapis.com`) with the
+user's own API key:
+
+- Dictation: the voice recording, to transcribe it. Not stored afterwards.
+- Magic capture and magic fill: the descriptions of form fields (label, name,
+  placeholder, option texts) and the names of the user's profile data types,
+  to match fields to types. Field values and profile values are never sent.
+- "Write" on a field: the page title, the field description and the idea the
+  user typed, to draft that one field's text.
+
+The form-fill profile (personally identifiable information: name, email,
+address, phone, ID or passport numbers the user chose to save) is stored only
+in the user's own browser (`chrome.storage.sync`, i.e. the user's Chrome sync)
+and is never transmitted to the developer or to Gemini. In the dashboard's
+data form, tick "Personally identifiable information" (stored locally, user
+provided) and "User activity: voice input" for dictation, and link the
+privacy policy, which says the same. Certify all three statements:
 
 - I do not sell or transfer user data to third parties, outside of the approved
   use cases.

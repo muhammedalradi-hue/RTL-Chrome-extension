@@ -1,0 +1,13 @@
+{
+  "name": "mango-tools",
+  "private": true,
+  "description": "Development tooling only: the extension itself has no build step and no dependencies.",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

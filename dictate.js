@@ -99,7 +99,7 @@
       box-sizing: border-box;
       padding-block: 4px;
       padding-inline: 16px 4px;
-      border-radius: 8px;
+      border-radius: 12px;
       background: #111827;
       color: #f9fafb;
       font: 14px/1.7 system-ui, "Segoe UI", Tahoma, sans-serif;

@@ -2,7 +2,9 @@
 // وقائمة الزر الأيمن على أيقونة الإضافة تتيح تثبيت الإصلاح دائمًا
 // على الموقع النشط، فيعمل تلقائيًا في كل مرة تُفتح فيها صفحاته.
 // كما تتيح حفظ الصفحة الحالية كما تظهر للمستخدم في ملف PDF بحجم الصفحة،
-// والإملاء بالصوت في أي حقل كتابة.
+// والإملاء بالصوت في أي حقل كتابة، والالتقاط والملء السحريين للنماذج.
+
+importScripts("storage.js", "classify.js", "magic.js");
 
 const ICONS = {
   on: {
@@ -40,15 +42,8 @@ function patternFromUrl(url) {
   }
 }
 
-async function getSites() {
-  const data = await chrome.storage.local.get(STORAGE_KEY);
-  const list = data?.[STORAGE_KEY];
-  return Array.isArray(list) ? list.filter((p) => typeof p === "string") : [];
-}
-
-async function setSites(list) {
-  await chrome.storage.local.set({ [STORAGE_KEY]: [...new Set(list)] });
-}
+const getSites = () => MangoStore.getSites();
+const setSites = (list) => MangoStore.setSites(list);
 
 async function isAlwaysOn(url) {
   const pattern = patternFromUrl(url);
@@ -576,9 +571,9 @@ async function savePageAsPdf(tab) {
 // مستند خفي (offscreen.js)، والكتابة في الصفحة في dictate.js؛ هنا ننسق بينهما.
 
 const MENU_DICTATE = "crtl-dictate";
+const MENU_CAPTURE = "mango-capture";
+const MENU_FILL = "mango-fill";
 const COMMAND_DICTATE = "dictate";
-const DICT_KEY = "dictKey";
-const DICT_LANG = "dictLang";
 // ما تعلّمه الإملاء عن الحساب: النموذج الذي نجح يُحفظ دائمًا، وأي تحسين
 // رفضته الواجهة يُترك حتى إغلاق المتصفح فقط، فلا يُفقد إلى الأبد برفض عابر.
 const DICT_MODEL = "dictModel";
@@ -661,9 +656,9 @@ async function prepareTab(tabId, frameHint) {
 }
 
 async function startDictation(tab, frameHint) {
-  const stored = await chrome.storage.local.get([DICT_KEY, DICT_LANG, DICT_MODEL]);
+  const stored = await MangoStore.getDictSettings();
   const tuning = (await chrome.storage.session.get(DICT_TUNING))[DICT_TUNING] || {};
-  const key = String(stored[DICT_KEY] || "").trim();
+  const key = stored.key;
   if (!key) {
     openDictationSettings();
     return;
@@ -689,8 +684,8 @@ async function startDictation(tab, frameHint) {
       type: "start",
       session,
       key,
-      lang: stored[DICT_LANG] === "en" ? "en" : "ar",
-      model: stored[DICT_MODEL] || null,
+      lang: stored.lang,
+      model: stored.model,
       thinkingStep: tuning.thinkingStep,
       compressed: tuning.compressed,
     });
@@ -778,6 +773,7 @@ chrome.runtime.onMessage.addListener((msg, sender) => {
 
 chrome.commands.onCommand.addListener((command, tab) => {
   if (command === COMMAND_DICTATE) toggleDictation(tab);
+  else if (command === "magic-fill") magicFill(tab);
 });
 
 // الصفحة أُغلقت أو انتقلت: لا يُكتب شيء في مكان آخر.
@@ -793,34 +789,17 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_ALWAYS,
-      title: "تشغيل دائمًا على هذا الموقع",
-      type: "checkbox",
-      checked: false,
-      contexts: ["action"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_PDF,
-      title: "حفظ الصفحة كملف PDF",
-      contexts: ["action"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_MANAGE,
-      title: "إدارة المواقع الدائمة…",
-      contexts: ["action"],
-    });
-    // نفس أداة PDF من قائمة الزر الأيمن داخل الصفحة نفسها
-    chrome.contextMenus.create({
-      id: MENU_PDF_PAGE,
-      title: "حفظ الصفحة كملف PDF (بحجم الصفحة)",
-      contexts: ["page"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_DICTATE,
-      title: "إملاء",
-      contexts: ["editable"],
-    });
+    // قائمة الأيقونة: النماذج أولًا، ثم الصفحة، ثم الإعدادات.
+    const menu = (id, title, contexts, extra = {}) => chrome.contextMenus.create({ id, title, contexts, ...extra });
+    menu(MENU_FILL, "الملء السحري", ["action", "page", "editable"]);
+    menu(MENU_CAPTURE, "الالتقاط السحري", ["action", "page", "editable"]);
+    menu("sep-1", "", ["action"], { type: "separator" });
+    menu(MENU_PDF, "حفظ الصفحة PDF", ["action"]);
+    menu(MENU_ALWAYS, "تشغيل دائمًا على هذا الموقع", ["action"], { type: "checkbox", checked: false });
+    menu(MENU_MANAGE, "الإعدادات", ["action"]);
+    // داخل الصفحة
+    menu(MENU_PDF_PAGE, "حفظ الصفحة PDF", ["page"]);
+    menu(MENU_DICTATE, "إملاء", ["editable"]);
   });
 }
 
@@ -885,6 +864,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   if (info.menuItemId === MENU_PDF || info.menuItemId === MENU_PDF_PAGE) {
     await savePageAsPdf(tab);
+    return;
+  }
+  if (info.menuItemId === MENU_FILL) {
+    await magicFill(tab);
+    return;
+  }
+  if (info.menuItemId === MENU_CAPTURE) {
+    await magicCapture(tab);
     return;
   }
   if (info.menuItemId === MENU_DICTATE) {
@@ -992,18 +979,20 @@ chrome.permissions.onAdded.addListener(async () => {
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !changes[STORAGE_KEY]) return;
+  if (area !== "sync" || !changes[STORAGE_KEY]) return;
   syncRegistration().then(applyToOpenTabs);
   refreshMenuForActiveTab();
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  MangoStore.migrateToSync().catch(() => {});
   createMenus();
   updateAction(false);
   syncRegistration().then(applyToOpenTabs);
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  MangoStore.migrateToSync().catch(() => {});
   createMenus();
   updateAction(false);
   syncRegistration().then(applyToOpenTabs);

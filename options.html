@@ -4,14 +4,50 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>إعدادات Mango Tools</title>
+    <meta name="description" content="إعدادات Mango Tools: الملف الشخصي والإملاء والمواقع الدائمة." />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
-    <main class="wrap">
-      <h1><img class="logo" src="icons/on-128.png" alt="" width="28" height="28" />Mango Tools</h1>
+    <header class="top">
+      <div class="top-in">
+        <img class="logo" src="icons/on-128.png" alt="" width="28" height="28" />
+        <h1>Mango Tools</h1>
+        <nav aria-label="الأقسام">
+          <a href="#profile">الملف الشخصي</a>
+          <a href="#dictation">الإملاء</a>
+          <a href="#sites">المواقع الدائمة</a>
+        </nav>
+      </div>
+    </header>
 
-      <section id="dictation" class="block">
-        <h2>الإملاء</h2>
+    <main class="wrap">
+      <section id="profile" class="block" aria-labelledby="profile-h">
+        <div class="block-head">
+          <h2 id="profile-h">الملف الشخصي</h2>
+        </div>
+
+        <ul id="entries" class="list"></ul>
+        <p id="entries-empty" class="empty" hidden>لا بيانات بعد.</p>
+
+        <form id="add-form" class="add" autocomplete="off">
+          <div class="field">
+            <label for="add-kind">النوع</label>
+            <select id="add-kind"></select>
+          </div>
+          <div class="field" id="add-label-field" hidden>
+            <label for="add-label">الاسم</label>
+            <input id="add-label" type="text" maxlength="80" />
+          </div>
+          <div class="field grow">
+            <label for="add-value">القيمة</label>
+            <input id="add-value" type="text" dir="auto" maxlength="2000" required />
+          </div>
+          <button type="submit" class="primary">إضافة</button>
+        </form>
+      </section>
+
+      <section id="dictation" class="block" aria-labelledby="dictation-h">
+        <h2 id="dictation-h">الإملاء</h2>
 
         <div class="field">
           <label for="dict-key">مفتاح Gemini</label>
@@ -39,32 +75,43 @@
           </select>
         </div>
 
-        <div class="row">
-          <span class="row-name">الميكروفون</span>
-          <span id="mic-state" class="state"></span>
-          <button id="mic-btn" type="button" hidden>السماح بالميكروفون</button>
-        </div>
-        <p id="mic-denied" class="error" hidden>اسمح به من إعدادات الموقع في Chrome.</p>
+        <div class="rows">
+          <div class="row">
+            <span class="row-name">الميكروفون</span>
+            <span id="mic-state" class="state"></span>
+            <button id="mic-btn" type="button" hidden>السماح بالميكروفون</button>
+          </div>
+          <p id="mic-denied" class="error" hidden>اسمح به من إعدادات الموقع في Chrome.</p>
 
-        <div class="row">
-          <span class="row-name">الاختصار</span>
-          <kbd id="shortcut" dir="ltr"></kbd>
-          <button id="shortcut-btn" type="button">تغيير</button>
+          <div class="row">
+            <span class="row-name">اختصار الإملاء</span>
+            <kbd id="shortcut" dir="ltr"></kbd>
+            <button id="shortcut-btn" type="button">تغيير</button>
+          </div>
+          <div class="row">
+            <span class="row-name">اختصار الملء</span>
+            <kbd id="shortcut-fill" dir="ltr"></kbd>
+            <button id="shortcut-fill-btn" type="button">تغيير</button>
+          </div>
         </div>
       </section>
 
-      <section class="block">
-        <h2>المواقع الدائمة</h2>
+      <section id="sites" class="block" aria-labelledby="sites-h">
+        <div class="block-head">
+          <h2 id="sites-h">المواقع الدائمة</h2>
+        </div>
 
         <section id="grant-box" class="grant" hidden>
           <p id="grant-text"></p>
-          <button id="grant-btn" type="button" class="primary">منح الإذن وتثبيت الموقع</button>
+          <button id="grant-btn" type="button" class="primary">منح الإذن</button>
         </section>
 
-        <ul id="sites" class="sites"></ul>
-        <p id="empty" class="empty" hidden>لا توجد مواقع دائمة بعد.</p>
+        <ul id="site-list" class="list"></ul>
+        <p id="empty" class="empty" hidden>لا مواقع دائمة بعد.</p>
       </section>
     </main>
+    <script src="storage.js"></script>
+    <script src="classify.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

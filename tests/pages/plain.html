@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head><meta charset="utf-8"><title>طلب تأشيرة</title></head>
+<body>
+<form id="f" action="/never" onsubmit="event.preventDefault(); window.submitted = (window.submitted||0) + 1;">
+  <label for="name">الاسم الكامل</label><input id="name" name="name">
+  <label for="email">البريد</label><input id="email" type="email" name="mail">
+  <label>رقم الجوال <input id="phone" autocomplete="tel" name="p1"></label>
+  <label for="country">الدولة</label>
+  <select id="country" name="country"><option value="">اختر</option><option value="EG">مصر</option><option value="SA">المملكة العربية السعودية</option></select>
+  <fieldset><legend>الجنس</legend>
+    <label><input type="radio" name="g" value="m"> ذكر</label>
+    <label><input type="radio" name="g" value="f"> أنثى</label>
+  </fieldset>
+  <label for="dob">تاريخ الميلاد</label><input id="dob" type="date" name="dob">
+  <label for="doc">رقم الوثيقة</label><input id="doc" name="field_7">
+  <label for="bio">نبذة عنك</label><textarea id="bio" name="bio"></textarea>
+  <label for="pw">كلمة المرور</label><input id="pw" type="password" name="pw">
+  <label><input type="checkbox" id="terms" name="terms"> أوافق على الشروط</label>
+  <div>
+    <span id="city-l">المنطقة</span>
+    <div id="combo" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-labelledby="city-l" aria-controls="lb" tabindex="0">اختر</div>
+    <ul id="lb" role="listbox" hidden>
+      <li role="option">الرياض</li><li role="option">مكة المكرمة</li>
+    </ul>
+  </div>
+  <iframe id="fr" src="frame.html" style="width:400px;height:80px"></iframe>
+  <button type="submit">إرسال</button>
+</form>
+<script>
+  const combo = document.getElementById('combo'), lb = document.getElementById('lb');
+  combo.addEventListener('click', () => { lb.hidden = false; combo.setAttribute('aria-expanded','true'); });
+  lb.addEventListener('click', (e) => { const o = e.target.closest('[role=option]'); if (!o) return; combo.textContent = o.textContent; lb.hidden = true; });
+</script>
+</body>
+</html>
