@@ -10,7 +10,6 @@ function render() {
   const usable = !!state.pattern;
   $("blocked").hidden = usable;
   for (const b of document.querySelectorAll(".page-only")) b.disabled = !usable;
-  $("rtl").setAttribute("aria-checked", String(state.rtl));
   $("always").setAttribute("aria-checked", String(state.always));
 }
 
@@ -50,14 +49,12 @@ async function toggleAlways() {
 }
 
 document.addEventListener("click", async (e) => {
-  const b = e.target.closest(".tool");
+  const b = e.target.closest("[data-tool]");
   if (!b || b.disabled) return;
   const tool = b.dataset.tool;
   if (tool === "settings") {
     chrome.runtime.openOptionsPage();
     window.close();
-  } else if (tool === "rtl") {
-    await run("rtl", true);
   } else if (tool === "always") {
     await toggleAlways();
   } else {

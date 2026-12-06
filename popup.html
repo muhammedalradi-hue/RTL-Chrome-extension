@@ -28,16 +28,16 @@
 
     <section aria-labelledby="page-h">
       <h2 id="page-h">أدوات الصفحة</h2>
-      <button type="button" id="rtl" class="tool page-only" role="switch" aria-checked="false" data-tool="rtl">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8" /><path d="M20 12H4" /><path d="M20 18H10" /></svg>
-        <span class="name">تصحيح اتجاه النص العربي</span>
-        <span class="switch" aria-hidden="true"></span>
-      </button>
-      <button type="button" id="always" class="tool page-only" role="switch" aria-checked="false" data-tool="always">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3z" /><path d="M12 13v7" /></svg>
-        <span class="name">تشغيل دائمًا على هذا الموقع</span>
-        <span class="switch" aria-hidden="true"></span>
-      </button>
+      <!-- الضغط على الاسم يصحّح هذه الصفحة مرة واحدة، والمفتاح يشغّله دائمًا على الموقع. -->
+      <div class="split">
+        <button type="button" id="rtl" class="tool page-only" data-tool="rtl">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8" /><path d="M20 12H4" /><path d="M20 18H10" /></svg>
+          <span class="name">تصحيح اتجاه النص العربي</span>
+        </button>
+        <button type="button" id="always" class="always page-only" role="switch" aria-checked="false" aria-label="تشغيل دائمًا على هذا الموقع" title="تشغيل دائمًا على هذا الموقع" data-tool="always">
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+      </div>
       <button type="button" class="tool page-only" data-tool="pdf">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M12 11v6" /><path d="M9 14l3 3 3-3" /></svg>
         <span class="name">حفظ الصفحة PDF</span>

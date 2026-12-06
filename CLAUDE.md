@@ -25,7 +25,7 @@ The line above imports the shared governance (git workflow, reviews, user-facing
 
 ## Product rules
 
-- The icon opens the tools panel (owner, 2026-12-06: left click shows every tool directly, no submenus; right click stays Chrome's own menu). One switch there fixes Arabic text direction and alignment on the current page without reloading it.
+- The icon opens the tools panel (owner, 2026-12-06: left click shows every tool directly, no submenus; right click stays Chrome's own menu). Pressing «تصحيح اتجاه النص العربي» there fixes Arabic text direction and alignment on the current page once, without reloading it; the switch beside it pins the fix to the site (owner, 2026-12-06).
 - A pinned site gets the fix automatically on every visit.
 - PDF export saves the page as one page matching the viewport width and the full page height, keeping its styles (dark mode included).
 - Dictation was removed (owner, 2026-12-06); the Gemini key stays for magic fill and capture.

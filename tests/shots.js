@@ -89,7 +89,7 @@ const PROFILE = [
           chrome.tabs.query = async () => [tt];
         }, target);
         await p.goto(`chrome-extension://${id}/popup.html`);
-        if (!label && scheme === "light") await p.getByRole("switch", { name: "تصحيح اتجاه النص العربي" }).click();
+        if (!label && scheme === "light") await p.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" }).click();
         await p.waitForTimeout(300);
         await p.screenshot({ path: path.join(OUT, `popup-${label}${scheme}.png`), fullPage: true });
         await p.close();

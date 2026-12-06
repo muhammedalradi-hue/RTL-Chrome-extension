@@ -278,25 +278,30 @@ test("لوحة الأيقونة: الأدوات ظاهرة مباشرة، وال
   }, `${base}/article.html`);
 
   const id = sw.url().split("/")[2];
-  const popup = await context.newPage();
   // اللوحة الحقيقية تسأل عن التبويب النشط؛ هنا نوجّهها إلى صفحة المقال.
-  await popup.addInitScript((t) => {
-    chrome.tabs.query = async () => [t];
-  }, target);
-  await popup.goto(`chrome-extension://${id}/popup.html`);
+  const openPopup = async () => {
+    const p = await context.newPage();
+    await p.addInitScript((t) => {
+      chrome.tabs.query = async () => [t];
+    }, target);
+    await p.goto(`chrome-extension://${id}/popup.html`);
+    return p;
+  };
+  let popup = await openPopup();
 
   for (const name of ["الملء السحري", "الالتقاط السحري", "تصحيح اتجاه النص العربي", "تشغيل دائمًا على هذا الموقع", "حفظ الصفحة PDF", "الإعدادات"]) {
-    await expect(popup.getByRole(/^(تصحيح|تشغيل)/.test(name) ? "switch" : "button", { name })).toBeEnabled();
+    await expect(popup.getByRole(name.startsWith("تشغيل") ? "switch" : "button", { name })).toBeEnabled();
   }
   await expect(popup.locator("#blocked")).toBeHidden();
   await expect(popup.getByText("إملاء")).toHaveCount(0);
 
-  const rtl = popup.getByRole("switch", { name: "تصحيح اتجاه النص العربي" });
-  await expect(rtl).toHaveAttribute("aria-checked", "false");
-  await rtl.click();
-  await expect(rtl).toHaveAttribute("aria-checked", "true");
-  expect(await sw.evaluate((tabId) => getTabState(tabId), target.id)).toBe(true);
+  // الضغط على الاسم يصحّح هذه الصفحة مرة واحدة، دون تثبيت الموقع.
+  await popup.getByRole("button", { name: "تصحيح اتجاه النص العربي" }).click();
+  await expect.poll(() => sw.evaluate((tabId) => getTabState(tabId), target.id)).toBe(true);
+  expect(await sw.evaluate(() => MangoStore.getSites())).toEqual([]);
 
+  // اللوحة تُغلق بعد التصحيح؛ نفتحها مرة ثانية للمفتاح.
+  popup = await openPopup();
   await popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" }).click();
   await expect(popup.getByRole("switch", { name: "تشغيل دائمًا على هذا الموقع" })).toHaveAttribute("aria-checked", "true");
   expect(await sw.evaluate(() => MangoStore.getSites())).toEqual(["http://127.0.0.1/*"]);

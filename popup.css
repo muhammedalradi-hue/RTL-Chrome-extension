@@ -127,6 +127,44 @@ kbd {
   padding: 0 6px;
 }
 
+.split {
+  display: flex;
+  align-items: center;
+  border-radius: 8px;
+  transition: background-color 200ms;
+}
+
+.split:hover {
+  background: var(--surface);
+}
+
+.split .tool:hover {
+  background: transparent;
+}
+
+.always {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.always:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.always:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
 .switch {
   position: relative;
   flex: none;
