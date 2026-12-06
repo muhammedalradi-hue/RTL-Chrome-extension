@@ -2,7 +2,7 @@
 
 يطابق النسخة 1.7.0. الوصف القصير هو `description` في `manifest.json` (حده 132 حرفًا)،
 والطويل يُلصق كما هو في حقل **Description** في لوحة مطوّر Chrome Web Store.
-الصور في `store/images/`.
+الصور في `store/images/ar/` و`store/images/en/`، والنص الإنجليزي في `store-listing-en.md`.
 
 ## الوصف القصير
 
@@ -47,12 +47,16 @@ Mango Tools أدوات للعربية في Chrome: تصلح النص العرب�
 
 ## الصور
 
+الصور بالعربية في `images/ar/` وبالإنجليزية في `images/en/`، بالأسماء نفسها:
+
 | الملف | المقاس | المحتوى |
 | --- | --- | --- |
-| `images/screenshot-1-fill.png` | 1280×800 | الملء السحري على نموذج |
-| `images/screenshot-2-capture.png` | 1280×800 | مراجعة الالتقاط قبل الحفظ |
-| `images/screenshot-3-rtl.png` | 1280×800 | النص العربي قبل الإصلاح وبعده |
-| `images/screenshot-4-settings.png` | 1280×800 | الملف الشخصي في الإعدادات |
-| `images/promo-small-440x280.png` | 440×280 | الصورة الترويجية الصغيرة |
+| `screenshot-1-panel.png` | 1280×800 | لوحة الأيقونة |
+| `screenshot-2-rtl.png` | 1280×800 | النص العربي قبل التصحيح وبعده |
+| `screenshot-3-fill.png` | 1280×800 | الملء السحري على نموذج |
+| `screenshot-4-capture.png` | 1280×800 | مراجعة الالتقاط قبل الحفظ |
+| `screenshot-5-privacy.png` | 1280×800 | الملف الشخصي في الإعدادات |
+| `promo-small-440x280.png` | 440×280 | الصورة الترويجية الصغيرة |
+| `marquee-1400x560.png` | 1400×560 | الصورة الترويجية الكبيرة |
 
 الأسماء والأرقام في الصور أمثلة، لا بيانات حقيقية.
