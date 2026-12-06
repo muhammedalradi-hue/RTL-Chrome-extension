@@ -138,26 +138,6 @@ const PROFILE = [
     await page.close();
   }
 
-  // شريط الإملاء
-  for (const [state, name] of [["recording", "dictation-recording"], ["busy", "dictation-busy"]]) {
-    const page = await ctx.newPage();
-    await page.setViewportSize({ width: 1280, height: 800 });
-    await page.goto(base + "/demo.html");
-    await page.fill("#b", "أقرأ كثيرًا في التاريخ والسير، وأبحث عن مجموعة أناقش معها");
-    await page.focus("#b");
-    const tab = await tabOf(base + "/demo.html");
-    await sw.evaluate(async ({ t, state }) => {
-      await chrome.scripting.executeScript({ target: { tabId: t.id }, files: ["dictate.js"] });
-      const send = (m) => chrome.tabs.sendMessage(t.id, { type: "crtl-dict", ...m }, { frameId: 0 });
-      await send({ op: "begin", ui: true, target: true });
-      await send({ op: "level", elapsed: 7000, level: 0.6 });
-      if (state === "busy") await send({ op: "busy" });
-    }, { t: tab, state });
-    await page.waitForTimeout(300);
-    await page.screenshot({ path: path.join(OUT, name + ".png") });
-    await page.close();
-  }
-
   await ctx.close();
   server.close();
   fs.rmSync(dir, { recursive: true, force: true });

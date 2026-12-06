@@ -21,10 +21,10 @@
 4. **Submit for review**. أبقِ خيار النشر التلقائي بعد المراجعة مفعّلًا
    إن أردت النشر فور القبول.
 
-- **1.7.0 (الملء والالتقاط):** لا صلاحية جديدة، لكن نوع بيانات جديد: في **Privacy practices** ← Data usage
-  علّم «Personally identifiable information» (مخزّنة في متصفح المستخدم فقط) مع «User activity» للإملاء،
+- **1.7.0 (الملء والالتقاط، وحذف الإملاء):** حُذفت صلاحية `offscreen` واختصار الإملاء. في **Privacy practices** ← Data usage
+  علّم «Personally identifiable information» (مخزّنة في متصفح المستخدم فقط)، وألغِ «User activity: voice input»،
   وحدّث نص التبرير من `permission-justifications.md`. وارفع الصور من `store/images/`
-  (خمس لقطات 1280×800 والصورة الترويجية 440×280)، والوصف من `store-listing-ar.md`.
+  (أربع لقطات 1280×800 والصورة الترويجية 440×280)، والوصف من `store-listing-ar.md`.
   الصور تُعاد من الواجهة الحقيقية بـ `node tests/shots.js && node tests/store-images.js`.
 
 ## 3. ما يجب توقّعه

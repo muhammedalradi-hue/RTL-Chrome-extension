@@ -1,4 +1,4 @@
-// الإعدادات: الملف الشخصي (للملء السحري)، والإملاء، والمواقع الدائمة.
+// الإعدادات: ملء النماذج (الملف الشخصي ومفتاح Gemini)، وأدوات الصفحة (المواقع الدائمة).
 // الملف والمواقع واللغة في chrome.storage.sync، ومفتاح Gemini في local.
 
 /* global MangoStore, MangoClassify */
@@ -228,26 +228,19 @@ async function setupGrant() {
   });
 }
 
-// ===== الإملاء =====
+// ===== مفتاح Gemini (للملء والالتقاط) =====
 
-const keyInput = $("dict-key");
-const eyeBtn = $("dict-key-eye");
-const langSelect = $("dict-lang");
-const micState = $("mic-state");
-const micBtn = $("mic-btn");
-const micDenied = $("mic-denied");
+const keyInput = $("gemini-key");
+const eyeBtn = $("gemini-key-eye");
 
-async function setupDictation() {
-  const s = await MangoStore.getDictSettings();
-  keyInput.value = s.key;
-  langSelect.value = s.lang;
-  if (!keyInput.value && location.hash === "#dictation") keyInput.focus();
+async function setupKey() {
+  keyInput.value = await MangoStore.getGeminiKey();
 }
 
 let keyTimer = 0;
 keyInput.addEventListener("input", () => {
   clearTimeout(keyTimer);
-  keyTimer = setTimeout(() => chrome.storage.local.set({ [MangoStore.DICT_KEY]: keyInput.value.trim() }), 300);
+  keyTimer = setTimeout(() => MangoStore.setGeminiKey(keyInput.value), 300);
 });
 
 // زر العين لا يأخذ المؤشر من الحقل ولا يغيّر ما كُتب فيه.
@@ -262,48 +255,16 @@ eyeBtn.addEventListener("click", () => {
   eyeBtn.querySelector(".eye-hide").hidden = !show;
 });
 
-langSelect.addEventListener("change", () => MangoStore.setDictLang(langSelect.value));
-
-// إذن الميكروفون يُمنح لأصل الإضافة كله، ولا يظهر طلبه إلا في صفحة ظاهرة
-// كهذه؛ المستند الخفي الذي يسجّل يستعمله بعد ذلك.
-function showMic(state) {
-  micState.textContent = state === "granted" ? "مسموح" : state === "denied" ? "محظور" : "";
-  micBtn.hidden = state !== "prompt";
-  micDenied.hidden = state !== "denied";
-}
-
-async function setupMic() {
-  try {
-    const status = await navigator.permissions.query({ name: "microphone" });
-    showMic(status.state);
-    status.onchange = () => showMic(status.state);
-  } catch (_) {
-    showMic("prompt");
-  }
-}
-
-micBtn.addEventListener("click", async () => {
-  try {
-    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-    for (const t of stream.getTracks()) t.stop();
-    showMic("granted");
-  } catch (_) {
-    setupMic();
-  }
-});
-
 async function setupShortcuts() {
   let commands = [];
   try {
     commands = await chrome.commands.getAll();
   } catch (_) {}
-  $("shortcut").textContent = commands.find((c) => c.name === "dictate")?.shortcut || "غير محدد";
   $("shortcut-fill").textContent = commands.find((c) => c.name === "magic-fill")?.shortcut || "غير محدد";
   $("shortcut-rtl").textContent = commands.find((c) => c.name === "toggle-rtl")?.shortcut || "غير محدد";
 }
 
 const openShortcuts = () => chrome.tabs.create({ url: "chrome://extensions/shortcuts" });
-$("shortcut-btn").addEventListener("click", openShortcuts);
 $("shortcut-fill-btn").addEventListener("click", openShortcuts);
 $("shortcut-rtl-btn").addEventListener("click", openShortcuts);
 // يعود المستخدم من صفحة الاختصارات إلى هذه الصفحة.
@@ -316,7 +277,6 @@ chrome.storage.onChanged.addListener((changes, area) => {
   const keys = Object.keys(changes);
   if (keys.some((k) => k.startsWith(MangoStore.PROFILE_PREFIX))) renderProfile();
   if (changes[MangoStore.SITES]) renderSites();
-  if (changes[MangoStore.DICT_LANG]) langSelect.value = changes[MangoStore.DICT_LANG].newValue === "en" ? "en" : "ar";
 });
 
 // ===== الصفحات: الرئيسية، والملف الشخصي، والمواقع الدائمة =====
@@ -343,7 +303,8 @@ function route() {
   scrollTo(0, 0);
   if (sub) $("back").focus({ preventScroll: true });
   else if (currentView && SUBPAGES[currentView]) document.querySelector(`.go[href="#${currentView}"]`)?.focus({ preventScroll: true });
-  if (name === "dictation") $("dictation").scrollIntoView();
+  // من لوحة الملء: «إضافة المفتاح» تفتح الإعدادات على الحقل نفسه.
+  if (name === "gemini") keyInput.focus();
   currentView = next;
 }
 
@@ -366,7 +327,7 @@ route();
   setupAddForm();
   await Promise.all([renderProfile(), renderSites()]);
   setupGrant();
-  setupDictation();
-  setupMic();
+  await setupKey();
+  if (location.hash === "#gemini") keyInput.focus();
   setupShortcuts();
 })();

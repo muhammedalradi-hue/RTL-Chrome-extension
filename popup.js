@@ -19,7 +19,7 @@ async function showShortcuts() {
   try {
     commands = await chrome.commands.getAll();
   } catch (_) {}
-  for (const [name, id] of [["magic-fill", "kbd-fill"], ["dictate", "kbd-dictate"]]) {
+  for (const [name, id] of [["magic-fill", "kbd-fill"]]) {
     const key = commands.find((c) => c.name === name)?.shortcut;
     $(id).textContent = key || "";
     $(id).hidden = !key;

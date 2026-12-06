@@ -6,17 +6,16 @@ The line above imports the shared governance (git workflow, reviews, user-facing
 
 ## What this repo is
 
-أدوات Chrome للعربية: تصلح اتجاه ومحاذاة النصوص العربية في الصفحات التي تعرضها من اليسار إلى اليمين بنقرة واحدة ودون تحديث الصفحة، وتملي بالصوت في أي حقل، وتحفظ الصفحة PDF. اسمها السابق RTL Toggle، والشعار في `icons/logo.svg`.
+أدوات Chrome للعربية: تصلح اتجاه ومحاذاة النصوص العربية في الصفحات التي تعرضها من اليسار إلى اليمين دون تحديث الصفحة، وتملأ النماذج من ملف المستخدم، وتحفظ الصفحة PDF. اسمها السابق RTL Toggle، والشعار في `icons/logo.svg`.
 
 ## Stack and deployment
 
 - Chrome extension, Manifest V3, plain JavaScript, no build step and no dependencies.
-- `popup.html/js/css`: the panel the toolbar icon opens, every tool listed directly in three sections (forms, page tools, dictation) plus settings; the icon's right-click menu is left to Chrome.
+- `popup.html/js/css`: the panel the toolbar icon opens, every tool listed directly in two sections (forms, page tools) plus settings; the icon's right-click menu is left to Chrome.
 - `background.js` (service worker): the panel's actions and the in-page context menu, pinned sites in `chrome.storage`, PDF export through the `debugger` and `downloads` permissions.
 - `content.js` + `content.css`: detect Arabic text and apply the RTL fixes on the page.
-- `dictate.js`: dictation inside the page (writes into the focused field, shows the recording bar in the top frame).
-- `offscreen.html/js` + `recorder-worklet.js`: offscreen document that records the microphone and sends the recording to Gemini (`streamGenerateContent`), ported from the Android keyboard (`muhammedalradi-hue/keyboard`, `Dictation.kt`, `AiClient.kt`, `Recorder.kt`). Keep the prompts identical to the keyboard's.
-- `options.html/js/css`: settings (dictation key, language, microphone, shortcut) and pinned sites.
+- `options.html/js/css`: settings in the panel's sections: forms (profile, fill shortcut, Gemini key) and page tools (pinned sites, fix shortcut).
+- `storage.js`, `classify.js`, `fill.js`, `magic.js`, `panel.js`: magic fill and capture; Gemini matches fields by meaning with the user's own key.
 - Deployment: load unpacked from `chrome://extensions` (developer mode) or publish to the Chrome Web Store; bump `version` in `manifest.json` with every release.
 
 ## Sources of truth, in priority order
@@ -29,5 +28,5 @@ The line above imports the shared governance (git workflow, reviews, user-facing
 - The icon opens the tools panel (owner, 2026-12-06: left click shows every tool directly, no submenus; right click stays Chrome's own menu). One switch there fixes Arabic text direction and alignment on the current page without reloading it.
 - A pinned site gets the fix automatically on every visit.
 - PDF export saves the page as one page matching the viewport width and the full page height, keeping its styles (dark mode included).
-- Dictation: the `dictate` command (`Ctrl+Shift+Space` by default) or «إملاء» on an editable field starts recording; the same again stops it, and the text streams into the field. One recording, one request; text only moves forward; a recording with no voice is never sent. Where the field refuses input, the text is copied instead.
-- No data collection: everything stays in `chrome.storage.local`; host access is optional and requested only when needed. The one exception is dictation, which sends the recording straight to Google Gemini with the user's own key.
+- Dictation was removed (owner, 2026-12-06); the Gemini key stays for magic fill and capture.
+- No data collection: settings, pinned sites and the profile stay in Chrome storage (sync), the Gemini key in `chrome.storage.local`; host access is optional and requested only when needed. The one exception is fill and capture, which send field descriptions (never values) straight to Google Gemini with the user's own key.

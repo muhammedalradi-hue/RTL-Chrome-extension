@@ -148,7 +148,7 @@
       "p",
       { class: "note", role: "status" },
       NOTES[note],
-      note === "no-key" ? el("button", { type: "button", onclick: () => send({ type: "mango-open-settings", hash: "dictation" }) }, "إضافة المفتاح") : null
+      note === "no-key" ? el("button", { type: "button", onclick: () => send({ type: "mango-open-settings", hash: "gemini" }) }, "إضافة المفتاح") : null
     );
   }
 

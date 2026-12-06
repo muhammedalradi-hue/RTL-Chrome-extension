@@ -100,24 +100,25 @@ test("ينقل البيانات القديمة من local إلى sync مرة و�
   await sw.evaluate(async () => {
     await chrome.storage.sync.clear();
     await chrome.storage.local.clear();
-    await chrome.storage.local.set({ alwaysOnSites: ["https://a.example/*"], dictLang: "en", dictKey: "k-123", dictModel: "m" });
+    await chrome.storage.local.set({ alwaysOnSites: ["https://a.example/*"], "pf.x1": { id: "x1", kind: "email", value: "a@example.com" }, dictKey: "k-123" });
     MangoStore.resetMigrationForTests();
   });
   const after = await sw.evaluate(async () => {
     await MangoStore.migrateToSync();
     return { sync: await chrome.storage.sync.get(null), local: await chrome.storage.local.get(null) };
   });
-  expect(after.sync).toEqual({ alwaysOnSites: ["https://a.example/*"], dictLang: "en" });
-  expect(after.local).toEqual({ dictKey: "k-123", dictModel: "m", syncMigrated: 1 });
+  expect(after.sync).toEqual({ alwaysOnSites: ["https://a.example/*"], "pf.x1": { id: "x1", kind: "email", value: "a@example.com" } });
+  expect(after.local).toEqual({ dictKey: "k-123", syncMigrated: 1 });
+  expect(await sw.evaluate(() => MangoStore.getGeminiKey())).toBe("k-123");
 
   // المرة الثانية لا تفعل شيئًا: قيمة جديدة في local لا تُنقل.
   const again = await sw.evaluate(async () => {
-    await chrome.storage.local.set({ dictLang: "ar" });
+    await chrome.storage.local.set({ alwaysOnSites: ["https://b.example/*"] });
     MangoStore.resetMigrationForTests();
     await MangoStore.migrateToSync();
-    return (await chrome.storage.sync.get("dictLang")).dictLang;
+    return (await chrome.storage.sync.get("alwaysOnSites")).alwaysOnSites;
   });
-  expect(again).toBe("en");
+  expect(again).toEqual(["https://a.example/*"]);
 });
 
 test("الملء السحري على نموذج HTML: كل الأنواع، ولا قيمة تخرج، ولا إرسال", async () => {
@@ -263,7 +264,7 @@ test("صفحة الإعدادات: إضافة وتعديل وحذف عنصر ف�
   expect(await sw.evaluate(() => MangoStore.getProfile())).toEqual([]);
   await page.getByRole("link", { name: "رجوع" }).click();
   await expect(page.locator("h1")).toHaveText("Mango Tools");
-  await expect(page.locator("#dictation")).toBeVisible();
+  await expect(page.locator("#gemini-key")).toBeVisible();
   await page.close();
 });
 
@@ -284,10 +285,11 @@ test("لوحة الأيقونة: الأدوات ظاهرة مباشرة، وال
   }, target);
   await popup.goto(`chrome-extension://${id}/popup.html`);
 
-  for (const name of ["الملء السحري", "الالتقاط السحري", "تصحيح اتجاه النص العربي", "تشغيل دائمًا على هذا الموقع", "حفظ الصفحة PDF", "إملاء", "الإعدادات"]) {
+  for (const name of ["الملء السحري", "الالتقاط السحري", "تصحيح اتجاه النص العربي", "تشغيل دائمًا على هذا الموقع", "حفظ الصفحة PDF", "الإعدادات"]) {
     await expect(popup.getByRole(/^(تصحيح|تشغيل)/.test(name) ? "switch" : "button", { name })).toBeEnabled();
   }
   await expect(popup.locator("#blocked")).toBeHidden();
+  await expect(popup.getByText("إملاء")).toHaveCount(0);
 
   const rtl = popup.getByRole("switch", { name: "تصحيح اتجاه النص العربي" });
   await expect(rtl).toHaveAttribute("aria-checked", "false");

@@ -7,14 +7,13 @@
   "use strict";
 
   const SITES = "alwaysOnSites";
-  const DICT_LANG = "dictLang";
-  // يبقى في local: مفتاح Gemini وما تعلّمه الإملاء عن الحساب.
-  const DICT_KEY = "dictKey";
-  const DICT_MODEL = "dictModel";
+  // مفتاح Gemini يبقى في local. اسم المفتاح المخزَّن قديم ويبقى كما هو
+  // حتى لا يضيع مفتاح من ثبّت الإضافة من قبل.
+  const GEMINI_KEY = "dictKey";
   const MIGRATED = "syncMigrated";
   // كل عنصر من الملف الشخصي مفتاح مستقل: حد sync للعنصر الواحد 8KB.
   const PROFILE_PREFIX = "pf.";
-  const SYNC_KEYS = [SITES, DICT_LANG];
+  const SYNC_KEYS = [SITES];
 
   let migrating = null;
 
@@ -59,15 +58,12 @@
     await chrome.storage.sync.set({ [SITES]: [...new Set(list)] });
   }
 
-  async function getDictSettings() {
-    await migrateToSync();
-    const [s, l] = await Promise.all([chrome.storage.sync.get(DICT_LANG), chrome.storage.local.get([DICT_KEY, DICT_MODEL])]);
-    return { key: String(l[DICT_KEY] || "").trim(), lang: s[DICT_LANG] === "en" ? "en" : "ar", model: l[DICT_MODEL] || null };
+  async function getGeminiKey() {
+    return String((await chrome.storage.local.get(GEMINI_KEY))[GEMINI_KEY] || "").trim();
   }
 
-  async function setDictLang(lang) {
-    await migrateToSync();
-    await chrome.storage.sync.set({ [DICT_LANG]: lang === "en" ? "en" : "ar" });
+  async function setGeminiKey(key) {
+    await chrome.storage.local.set({ [GEMINI_KEY]: String(key || "").trim() });
   }
 
   // ===== الملف الشخصي =====
@@ -134,15 +130,13 @@
 
   globalThis.MangoStore = {
     SITES,
-    DICT_LANG,
-    DICT_KEY,
-    DICT_MODEL,
+    GEMINI_KEY,
     PROFILE_PREFIX,
     migrateToSync,
     getSites,
     setSites,
-    getDictSettings,
-    setDictLang,
+    getGeminiKey,
+    setGeminiKey,
     getProfile,
     saveProfileEntry,
     mergeProfile,

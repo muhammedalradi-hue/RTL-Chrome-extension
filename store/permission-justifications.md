@@ -9,14 +9,15 @@
 
 Mango Tools (formerly RTL Toggle) helps people write and read Arabic in the browser: it fixes the
 direction and alignment of Arabic text on web pages that render it
-left-to-right, lets the user dictate text by voice into any text field, and
-lets the user save the corrected page exactly as displayed as a single-page PDF
+left-to-right, fills forms from a profile the user saved themselves, and lets
+the user save the corrected page exactly as displayed as a single-page PDF
 sized to the page. Every feature acts only on the tab the user invokes it on.
 
 ## Permission: activeTab
 
 Used to apply the RTL fix to the page the user is currently viewing, at the
-moment they click the extension's toolbar icon or use its right-click menu. The
+moment they use a tool in the panel the toolbar icon opens, a keyboard
+shortcut, or an item in the page's right-click menu. The
 extension never touches a tab the user has not explicitly invoked it on, and it
 does not read or transmit page content.
 
@@ -24,43 +25,30 @@ does not read or transmit page content.
 
 The RTL fix is a content script plus a stylesheet that must run inside the page
 in order to change text direction and alignment. `scripting` is used to inject
-them into the current tab when the user clicks the icon, and to register the
+them into the current tab when the user turns the fix on in the panel, and to register the
 same content script (`registerContentScripts`) for the specific sites the user
 has chosen to always enable. Nothing is injected into any other site.
 
 ## Permission: contextMenus
 
-Adds "Magic fill" and "Magic capture" items (on the page and on the toolbar
-icon), which fill the form on the current page from the user's saved profile,
-or read the filled fields so the user can review and save them. Adds a "Dictate" item on editable fields, which starts and stops dictation in
-that field. Also adds a right-click menu on the extension's own toolbar icon with three items:
-"Always run on this site" — a checkbox that pins the RTL fix to the site the
-user is currently on — "Save page as PDF", and "Manage pinned sites", which
-opens the extension's options page. One item, "Save page as PDF (page size)",
-is also added to the web page context menu so the user can export the page
-they are looking at without reaching for the toolbar. These menus are the only
-interface for the pinned-sites and PDF features.
+Adds three items to the web page's right-click menu: "Magic fill" and "Magic
+capture" (also on editable fields), which fill the form on the current page
+from the user's saved profile or read the filled fields so the user can review
+and save them, and "Save page as PDF", which exports the page being viewed.
+The extension's toolbar icon opens a panel listing the same tools; its own
+right-click menu is left as Chrome's default.
 
-## Permission: offscreen
+## Commands (keyboard shortcuts)
 
-Used only for dictation. A Manifest V3 service worker cannot capture the
-microphone, so when the user starts dictation (keyboard shortcut or the
-"Dictate" item on an editable field) the extension opens an offscreen document
-with the `USER_MEDIA` reason, records until the user stops, sends the recording
-to Google Gemini for transcription, and closes the document when the text has
-been written.
-
-## Commands (keyboard shortcut)
-
-One command, "Dictate" (`Ctrl+Shift+Space` by default, changeable in
-`chrome://extensions/shortcuts`), starts and stops dictation in the focused
-field of the current tab. Invoking it grants `activeTab` for that tab only.
+Two commands with no default key, which the user may assign in
+`chrome://extensions/shortcuts`: "Magic fill" and "Fix Arabic text direction"
+(`toggle-rtl`). Invoking either grants `activeTab` for the current tab only.
 
 ## Permission: storage
 
 `chrome.storage.sync` holds the list of site match patterns the user has
-explicitly pinned (for example `https://example.com/*`), the dictation
-language, and the form-fill profile the user saved themselves (each entry
+explicitly pinned (for example `https://example.com/*`) and the form-fill
+profile the user saved themselves (each entry
 reviewed before saving, editable and deletable on the options page), so they
 follow the user across their own signed-in Chrome devices.
 `chrome.storage.local` holds only the user's own Gemini API key, which never
@@ -105,7 +93,6 @@ browser only in these user-started actions, sent directly from the user's
 browser to Google's Gemini API (`generativelanguage.googleapis.com`) with the
 user's own API key:
 
-- Dictation: the voice recording, to transcribe it. Not stored afterwards.
 - Magic capture and magic fill: the descriptions of form fields (label, name,
   placeholder, option texts) and the names of the user's profile data types,
   to match fields to types. Field values and profile values are never sent.
@@ -117,8 +104,7 @@ address, phone, ID or passport numbers the user chose to save) is stored only
 in the user's own browser (`chrome.storage.sync`, i.e. the user's Chrome sync)
 and is never transmitted to the developer or to Gemini. In the dashboard's
 data form, tick "Personally identifiable information" (stored locally, user
-provided) and "User activity: voice input" for dictation, and link the
-privacy policy, which says the same. Certify all three statements:
+provided), and link the privacy policy, which says the same. Certify all three statements:
 
 - I do not sell or transfer user data to third parties, outside of the approved
   use cases.

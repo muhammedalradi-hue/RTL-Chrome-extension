@@ -8,19 +8,10 @@ Mango Tools إضافة لمتصفح Chrome، وهي لا تجمع أي بيان�
 
 ## ما يُحفظ في متصفحك
 
-- **في مزامنة Chrome** (`chrome.storage.sync`): المواقع التي تختار تشغيل إصلاح RTL عليها دائمًا، ولغة الإملاء، وبيانات ملفك الشخصي للملء (الاسم، الإيميل، الجوال، العنوان… ما تحفظه أنت فقط). تنتقل هذه بين أجهزتك عبر حساب Google المسجّل في Chrome إن كانت المزامنة مفعّلة، كما تنتقل إشاراتك المرجعية، ولا تصل إلينا.
+- **في مزامنة Chrome** (`chrome.storage.sync`): المواقع التي تختار تشغيل إصلاح RTL عليها دائمًا، وبيانات ملفك الشخصي للملء (الاسم، الإيميل، الجوال، العنوان… ما تحفظه أنت فقط). تنتقل هذه بين أجهزتك عبر حساب Google المسجّل في Chrome إن كانت المزامنة مفعّلة، كما تنتقل إشاراتك المرجعية، ولا تصل إلينا.
 - **على هذا الجهاز فقط** (`chrome.storage.local`): مفتاح Gemini. لا يتزامن.
 
 لا يُحفظ شيء في الملف الشخصي إلا بعد أن تراجعه وتضغط «حفظ»، أو تضيفه بنفسك من الإعدادات، وتستطيع تعديله وحذفه في أي وقت. وتُحذف البيانات كلها عند إزالة الإضافة.
-
-## الإملاء
-
-حين تبدأ الإملاء بنفسك، تسجّل الإضافة صوتك حتى توقفه. بعدها يُرسل التسجيل من متصفحك مباشرة إلى Google Gemini (`generativelanguage.googleapis.com`) بمفتاحك أنت، ويعود منه النص المكتوب.
-
-- لا يمر التسجيل بأي خادم لنا.
-- لا يُحفظ التسجيل بعد عودة النص.
-- لا يُسجَّل شيء إلا حين تبدأ الإملاء.
-- تعامل Google مع التسجيل تحكمه [شروط Gemini API](https://ai.google.dev/gemini-api/terms) و[سياسة خصوصية Google](https://policies.google.com/privacy).
 
 ## الالتقاط السحري والملء السحري
 
@@ -55,19 +46,10 @@ Mango Tools is a Chrome extension that collects no data about you. It has no ser
 
 ## Stored in your browser
 
-- **In Chrome sync** (`chrome.storage.sync`): the sites you choose to always run the RTL fix on, your dictation language, and your form-fill profile (name, email, phone, address… only what you save). If Chrome sync is on, these follow you across your devices through the Google account signed in to Chrome, like your bookmarks. They never reach us.
+- **In Chrome sync** (`chrome.storage.sync`): the sites you choose to always run the RTL fix on, and your form-fill profile (name, email, phone, address… only what you save). If Chrome sync is on, these follow you across your devices through the Google account signed in to Chrome, like your bookmarks. They never reach us.
 - **On this device only** (`chrome.storage.local`): your Gemini API key. It does not sync.
 
 Nothing is saved to the profile until you review it and press Save, or add it yourself in the settings, and you can edit or delete it at any time. All of it is deleted when you remove the extension.
-
-## Dictation
-
-When you start dictation yourself, the extension records your voice until you stop it. The recording is then sent directly from your browser to Google Gemini (`generativelanguage.googleapis.com`) with your own API key, and the transcribed text comes back.
-
-- The recording never passes through any server of ours.
-- The recording is not kept after the text comes back.
-- Nothing is recorded unless you start dictation.
-- Google's handling of the recording is governed by the [Gemini API terms](https://ai.google.dev/gemini-api/terms) and the [Google Privacy Policy](https://policies.google.com/privacy).
 
 ## Magic capture and magic fill
 

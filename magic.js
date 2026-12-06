@@ -19,9 +19,9 @@ const MAGIC_API = "https://generativelanguage.googleapis.com/v1beta";
 const magicState = new Map();
 
 async function askGeminiJson(prompt, schema) {
-  const { key, model } = await MangoStore.getDictSettings();
+  const key = await MangoStore.getGeminiKey();
   if (!key) throw Object.assign(new Error("no-key"), { code: "no-key" });
-  const models = [...new Set([model, ...MAGIC_MODELS].filter(Boolean))];
+  const models = MAGIC_MODELS;
   let lastErr = null;
   for (const m of models) {
     try {
@@ -51,9 +51,9 @@ async function askGeminiJson(prompt, schema) {
 }
 
 async function askGeminiText(prompt) {
-  const { key, model } = await MangoStore.getDictSettings();
+  const key = await MangoStore.getGeminiKey();
   if (!key) throw Object.assign(new Error("no-key"), { code: "no-key" });
-  for (const m of [...new Set([model, ...MAGIC_MODELS].filter(Boolean))]) {
+  for (const m of MAGIC_MODELS) {
     const res = await fetch(`${MAGIC_API}/models/${m}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },

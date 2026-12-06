@@ -379,7 +379,11 @@ button.small {
   min-width: 200px;
 }
 
-/* ===== الإملاء ===== */
+/* ===== مفتاح Gemini ===== */
+
+.key-field {
+  margin-top: 16px;
+}
 
 .secret {
   position: relative;
@@ -426,10 +430,6 @@ button.small {
 
 .row-name {
   min-width: 120px;
-}
-
-.state {
-  color: var(--muted);
 }
 
 kbd {
