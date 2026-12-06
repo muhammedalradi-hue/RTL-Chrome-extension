@@ -26,6 +26,11 @@ const MENU_ALWAYS = "crtl-always-on-site";
 const MENU_MANAGE = "crtl-manage-sites";
 const MENU_PDF = "crtl-save-pdf";
 const MENU_PDF_PAGE = "crtl-save-pdf-page";
+const MENU_RTL = "crtl-toggle";
+const GROUP_FORMS = "mango-group-forms";
+const GROUP_PAGE = "mango-group-page";
+const MENU_FILL_ACTION = "mango-fill-action";
+const MENU_CAPTURE_ACTION = "mango-capture-action";
 const SCRIPT_ID = "crtl-always-on";
 
 // ===== المواقع الدائمة =====
@@ -789,15 +794,21 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
 
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    // قائمة الأيقونة: النماذج أولًا، ثم الصفحة، ثم الإعدادات.
+    // قائمة الأيقونة: قسمان بحسب الميزة، ثم الإعدادات.
     const menu = (id, title, contexts, extra = {}) => chrome.contextMenus.create({ id, title, contexts, ...extra });
-    menu(MENU_FILL, "الملء السحري", ["action", "page", "editable"]);
-    menu(MENU_CAPTURE, "الالتقاط السحري", ["action", "page", "editable"]);
+    menu(GROUP_FORMS, "ملء النماذج", ["action"]);
+    menu(MENU_FILL_ACTION, "الملء السحري", ["action"], { parentId: GROUP_FORMS });
+    menu(MENU_CAPTURE_ACTION, "الالتقاط السحري", ["action"], { parentId: GROUP_FORMS });
+    menu(GROUP_PAGE, "أدوات الصفحة", ["action"]);
+    menu(MENU_RTL, "اتجاه النص العربي", ["action"], { parentId: GROUP_PAGE });
+    menu(MENU_ALWAYS, "تشغيل دائمًا على هذا الموقع", ["action"], { parentId: GROUP_PAGE, type: "checkbox", checked: false });
+    menu("sep-page", "", ["action"], { parentId: GROUP_PAGE, type: "separator" });
+    menu(MENU_PDF, "حفظ الصفحة PDF", ["action"], { parentId: GROUP_PAGE });
     menu("sep-1", "", ["action"], { type: "separator" });
-    menu(MENU_PDF, "حفظ الصفحة PDF", ["action"]);
-    menu(MENU_ALWAYS, "تشغيل دائمًا على هذا الموقع", ["action"], { type: "checkbox", checked: false });
     menu(MENU_MANAGE, "الإعدادات", ["action"]);
     // داخل الصفحة
+    menu(MENU_FILL, "الملء السحري", ["page", "editable"]);
+    menu(MENU_CAPTURE, "الالتقاط السحري", ["page", "editable"]);
     menu(MENU_PDF_PAGE, "حفظ الصفحة PDF", ["page"]);
     menu(MENU_DICTATE, "إملاء", ["editable"]);
   });
@@ -866,11 +877,15 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     await savePageAsPdf(tab);
     return;
   }
-  if (info.menuItemId === MENU_FILL) {
+  if (info.menuItemId === MENU_RTL) {
+    await toggleRtl(tab);
+    return;
+  }
+  if (info.menuItemId === MENU_FILL || info.menuItemId === MENU_FILL_ACTION) {
     await magicFill(tab);
     return;
   }
-  if (info.menuItemId === MENU_CAPTURE) {
+  if (info.menuItemId === MENU_CAPTURE || info.menuItemId === MENU_CAPTURE_ACTION) {
     await magicCapture(tab);
     return;
   }
@@ -896,7 +911,10 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 // ===== الضغط على الأيقونة =====
 
-chrome.action.onClicked.addListener(async (tab) => {
+chrome.action.onClicked.addListener((tab) => toggleRtl(tab));
+
+// يقلب إصلاح الاتجاه في التبويب: من الأيقونة أو من «أدوات الصفحة».
+async function toggleRtl(tab) {
   // لا نعتمد على tab.url؛ قد لا يرسله Chrome قبل منح activeTab بالكامل.
   // نحاول الحقن مباشرة، وسترفضه فقط الصفحات المحمية مثل chrome:// والمتجر.
   if (!tab?.id) return;
@@ -921,7 +939,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 
   await updateAction(result?.enabled === true, tab.id);
-});
+}
 
 // ===== رسائل سكربت المحتوى =====
 
