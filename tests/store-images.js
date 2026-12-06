@@ -65,7 +65,7 @@ const FRAME = (title, body) => `<!doctype html><html lang="ar" dir="rtl"><head><
        <figure><div class="shot"><img src="${b64(path.join(SHOTS, "rtl-after.png"))}"></div><figcaption>بعد</figcaption></figure></div>`,
     ],
     ["screenshot-4-dictation", "اكتب بصوتك في أي حقل", `<div class="shot"><img src="${b64(path.join(SHOTS, "dictation-recording.png"))}"></div>`],
-    ["screenshot-5-settings", "ملفك على كل أجهزتك", `<div class="shot"><img src="${b64(path.join(SHOTS, "settings-desktop-light.png"))}"></div>`],
+    ["screenshot-5-settings", "ملفك على كل أجهزتك", `<div class="shot"><img src="${b64(path.join(SHOTS, "settings-profile-desktop-light.png"))}"></div>`],
   ];
   const p = await ctx.newPage();
   await p.setViewportSize({ width: 1280, height: 800 });

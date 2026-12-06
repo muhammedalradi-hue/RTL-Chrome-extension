@@ -38,6 +38,7 @@ async function renderProfile() {
   const list = await MangoStore.getProfile();
   entriesEl.textContent = "";
   entriesEmpty.hidden = list.length > 0;
+  $("profile-state").textContent = list.length ? String(list.length) : "فارغ";
 
   for (const e of list) {
     if (e.id === editingId) {
@@ -166,6 +167,7 @@ async function renderSites() {
   const sites = await MangoStore.getSites();
   siteList.textContent = "";
   emptyEl.hidden = sites.length > 0;
+  $("sites-state").textContent = sites.length ? String(sites.length) : "لا مواقع";
 
   for (const pattern of sites) {
     let granted = false;
@@ -212,7 +214,7 @@ async function setupGrant() {
 
   grantText.textContent = `تشغيل الإصلاح دائمًا على ${hostFromPattern(pattern)} يحتاج إذنك بالوصول إليه.`;
   grantBox.hidden = false;
-  $("sites").scrollIntoView();
+  location.hash = "sites";
   grantBtn.addEventListener("click", async () => {
     let ok = false;
     try {
@@ -315,25 +317,52 @@ chrome.storage.onChanged.addListener((changes, area) => {
   if (changes[MangoStore.DICT_LANG]) langSelect.value = changes[MangoStore.DICT_LANG].newValue === "en" ? "en" : "ar";
 });
 
-// القسم الظاهر يُعلَّم في شريط التنقل: آخر قسم بلغ أعلى الصفحة.
-const navLinks = [...document.querySelectorAll("nav a")];
-const sections = [...document.querySelectorAll("main > section")];
-function markNav() {
-  const bottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-  let current = sections[0];
-  for (const s of sections) if (s.getBoundingClientRect().top <= 120) current = s;
-  if (bottom) current = sections[sections.length - 1];
-  for (const a of navLinks) a.setAttribute("aria-current", a.getAttribute("href") === "#" + current.id ? "true" : "false");
+// ===== الصفحات: الرئيسية، والملف الشخصي، والمواقع الدائمة =====
+
+const SUBPAGES = { profile: "الملف الشخصي", sites: "المواقع الدائمة" };
+let currentView = null;
+
+function route() {
+  const name = location.hash.slice(1);
+  const sub = SUBPAGES[name] ? name : null;
+  const next = sub || "home";
+  if (next === currentView) return;
+  const back = currentView && currentView !== "home" && next === "home";
+  for (const v of document.querySelectorAll(".view")) {
+    v.hidden = v.id !== next;
+    v.classList.remove("enter", "enter-back");
+  }
+  const shown = $(next);
+  if (currentView) shown.classList.add(back ? "enter-back" : "enter");
+  $("back").hidden = !sub;
+  $("logo").hidden = !!sub;
+  $("title").textContent = sub ? SUBPAGES[sub] : "Mango Tools";
+  document.title = sub ? `${SUBPAGES[sub]}: Mango Tools` : "إعدادات Mango Tools";
+  scrollTo(0, 0);
+  if (sub) $("back").focus({ preventScroll: true });
+  else if (currentView && SUBPAGES[currentView]) document.querySelector(`.go[href="#${currentView}"]`)?.focus({ preventScroll: true });
+  if (name === "dictation") $("dictation").scrollIntoView();
+  currentView = next;
 }
-addEventListener("scroll", markNav, { passive: true });
-addEventListener("resize", markNav);
-markNav();
+
+// الرجوع يعود في السجل إن جئنا من الرئيسية، فلا يتراكم السجل.
+let cameFromHome = false;
+document.addEventListener("click", (e) => {
+  if (e.target.closest(".go")) cameFromHome = true;
+});
+$("back").addEventListener("click", (e) => {
+  e.preventDefault();
+  if (cameFromHome) history.back();
+  else location.hash = "";
+  cameFromHome = false;
+});
+addEventListener("hashchange", route);
+route();
 
 (async () => {
   await MangoStore.migrateToSync().catch(() => {});
   setupAddForm();
   await Promise.all([renderProfile(), renderSites()]);
-  markNav();
   setupGrant();
   setupDictation();
   setupMic();

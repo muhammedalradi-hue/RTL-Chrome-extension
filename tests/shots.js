@@ -67,8 +67,9 @@ const PROFILE = [
   const tabOf = (url) => sw.evaluate(async (u) => (await chrome.tabs.query({})).find((t) => t.url === u), url);
 
   for (const [w, h, tag] of [[1280, 800, "desktop"], [900, 1000, "tablet"], [390, 844, "phone"], [320, 640, "phone320"]]) {
-    for (const scheme of ["light", "dark"]) {
-      const p = await shoot(`settings-${tag}-${scheme}`, `chrome-extension://${id}/options.html`, { width: w, height: h }, scheme);
+    for (const [scheme, view] of [["light", ""], ["dark", ""], ["light", "profile-"], ["dark", "profile-"], ["light", "sites-"]]) {
+      const hash = view ? "#" + view.slice(0, -1) : "";
+      const p = await shoot(`settings-${view}${tag}-${scheme}`, `chrome-extension://${id}/options.html${hash}`, { width: w, height: h }, scheme);
       const overflow = await p.evaluate(() => document.documentElement.scrollWidth > innerWidth);
       if (overflow) console.log("OVERFLOW", tag, scheme, await p.evaluate(() => [...document.querySelectorAll("body *")].filter((e) => e.getBoundingClientRect().left < -1 || e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map((e) => e.tagName + "." + e.className).join(" ")));
       await p.close();
@@ -76,7 +77,7 @@ const PROFILE = [
   }
   // تحرير وتأكيد حذف
   {
-    const p = await shoot("settings-edit-light", `chrome-extension://${id}/options.html`, { width: 1280, height: 800 }, "light", async (pg) => {
+    const p = await shoot("settings-edit-light", `chrome-extension://${id}/options.html#profile`, { width: 1280, height: 800 }, "light", async (pg) => {
       await pg.getByRole("button", { name: "تعديل الإيميل" }).click();
       await pg.getByRole("button", { name: "حذف الجوال" }).click();
     });

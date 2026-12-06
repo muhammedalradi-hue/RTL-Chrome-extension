@@ -239,6 +239,10 @@ test("صفحة الإعدادات: إضافة وتعديل وحذف عنصر ف�
   const id = sw.url().split("/")[2];
   const page = await context.newPage();
   await page.goto(`chrome-extension://${id}/options.html`);
+  // الرئيسية: صف بسهم يفتح الصفحة الفرعية، وزر الرجوع يعيد إليها.
+  await expect(page.locator("#profile-state")).toHaveText("فارغ");
+  await page.getByRole("link", { name: /الملف الشخصي/ }).click();
+  await expect(page.locator("h1")).toHaveText("الملف الشخصي");
   await expect(page.getByText("لا بيانات بعد.")).toBeVisible();
 
   await page.selectOption("#add-kind", "email");
@@ -257,5 +261,8 @@ test("صفحة الإعدادات: إضافة وتعديل وحذف عنصر ف�
   await page.locator("#entries").getByRole("button", { name: "حذف", exact: true }).click();
   await expect(page.getByText("لا بيانات بعد.")).toBeVisible();
   expect(await sw.evaluate(() => MangoStore.getProfile())).toEqual([]);
+  await page.getByRole("link", { name: "رجوع" }).click();
+  await expect(page.locator("h1")).toHaveText("Mango Tools");
+  await expect(page.locator("#dictation")).toBeVisible();
   await page.close();
 });

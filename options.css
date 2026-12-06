@@ -51,10 +51,10 @@ body {
   max-width: 720px;
   margin: 0 auto;
   padding: 12px 20px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   gap: 12px;
-  flex-wrap: wrap;
 }
 
 .logo {
@@ -65,30 +65,97 @@ h1 {
   font-size: 20px;
   font-weight: 700;
   margin: 0;
+}
+
+.back {
+  width: 40px;
+  height: 40px;
+  margin-inline-start: -8px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  color: var(--fg);
+  transition: background-color 200ms;
+}
+
+.back:hover {
+  background: var(--surface);
+}
+
+.back svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* ===== القائمة الرئيسية ===== */
+
+.menu {
+  list-style: none;
+  margin: 0 0 48px;
+  padding: 0;
+  border-block-start: 1px solid var(--line);
+}
+
+.go {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  padding-inline: 4px;
+  color: var(--fg);
+  text-decoration: none;
+  border-block-end: 1px solid var(--line);
+  transition: background-color 200ms;
+}
+
+.go:hover {
+  background: var(--surface);
+}
+
+.go:active {
+  background: var(--line);
+}
+
+.go-name {
+  font-weight: 600;
   margin-inline-end: auto;
 }
 
-nav {
-  display: flex;
-  gap: 4px;
-}
-
-nav a {
-  white-space: nowrap;
+.go-state {
   color: var(--muted);
-  text-decoration: none;
-  padding: 8px 12px;
-  border-radius: 8px;
-  min-height: 40px;
-  display: inline-flex;
-  align-items: center;
-  transition: background-color 200ms, color 200ms;
+  font-variant-numeric: tabular-nums;
 }
 
-nav a:hover,
-nav a[aria-current="true"] {
-  background: var(--surface);
-  color: var(--fg);
+.chev {
+  width: 20px;
+  height: 20px;
+  color: var(--muted);
+  flex: none;
+}
+
+/* ===== الانتقال بين الصفحات ===== */
+/* الصفحة الفرعية تدخل من جهة القراءة (اليسار في العربية)، والرجوع يعكسها. */
+
+.view.enter {
+  animation: push-in 400ms var(--ease);
+}
+
+.view.enter-back {
+  animation: pop-in 400ms var(--ease);
+}
+
+@keyframes push-in {
+  from {
+    transform: translateX(-40px);
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: translateX(40px);
+    opacity: 0;
+  }
 }
 
 /* ===== المحتوى ===== */
@@ -383,11 +450,6 @@ kbd {
 /* ===== الهاتف ===== */
 
 @media (max-width: 640px) {
-  nav {
-    width: 100%;
-    overflow-x: auto;
-  }
-
   .list li {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 4px 12px;
@@ -429,5 +491,6 @@ kbd {
 @media (prefers-reduced-motion: reduce) {
   * {
     transition: none !important;
+    animation: none !important;
   }
 }

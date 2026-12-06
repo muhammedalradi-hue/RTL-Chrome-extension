@@ -10,44 +10,35 @@
   <body>
     <header class="top">
       <div class="top-in">
-        <img class="logo" src="icons/on-128.png" alt="" width="28" height="28" />
-        <h1>Mango Tools</h1>
-        <nav aria-label="الأقسام">
-          <a href="#profile">الملف الشخصي</a>
-          <a href="#dictation">الإملاء</a>
-          <a href="#sites">المواقع الدائمة</a>
-        </nav>
+        <a id="back" class="back" href="#" aria-label="رجوع" title="رجوع" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
+        <img id="logo" class="logo" src="icons/on-128.png" alt="" width="28" height="28" />
+        <h1 id="title">Mango Tools</h1>
       </div>
     </header>
 
     <main class="wrap">
-      <section id="profile" class="block" aria-labelledby="profile-h">
-        <div class="block-head">
-          <h2 id="profile-h">الملف الشخصي</h2>
-        </div>
+      <div id="home" class="view">
+        <ul class="menu">
+          <li>
+            <a href="#profile" class="go">
+              <span class="go-name">الملف الشخصي</span>
+              <span id="profile-state" class="go-state"></span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </a>
+          </li>
+          <li>
+            <a href="#sites" class="go">
+              <span class="go-name">المواقع الدائمة</span>
+              <span id="sites-state" class="go-state"></span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+            </a>
+          </li>
+        </ul>
 
-        <ul id="entries" class="list"></ul>
-        <p id="entries-empty" class="empty" hidden>لا بيانات بعد.</p>
-
-        <form id="add-form" class="add" autocomplete="off">
-          <div class="field">
-            <label for="add-kind">النوع</label>
-            <select id="add-kind"></select>
-          </div>
-          <div class="field" id="add-label-field" hidden>
-            <label for="add-label">الاسم</label>
-            <input id="add-label" type="text" maxlength="80" />
-          </div>
-          <div class="field grow">
-            <label for="add-value">القيمة</label>
-            <input id="add-value" type="text" dir="auto" maxlength="2000" required />
-          </div>
-          <button type="submit" class="primary">إضافة</button>
-        </form>
-      </section>
-
-      <section id="dictation" class="block" aria-labelledby="dictation-h">
-        <h2 id="dictation-h">الإملاء</h2>
+        <section id="dictation" class="block" aria-labelledby="dictation-h">
+          <h2 id="dictation-h">الإملاء</h2>
 
         <div class="field">
           <label for="dict-key">مفتاح Gemini</label>
@@ -94,13 +85,31 @@
             <button id="shortcut-fill-btn" type="button">تغيير</button>
           </div>
         </div>
+        </section>
+      </div>
+
+      <section id="profile" class="view sub" aria-label="الملف الشخصي" hidden>
+        <ul id="entries" class="list"></ul>
+        <p id="entries-empty" class="empty" hidden>لا بيانات بعد.</p>
+
+        <form id="add-form" class="add" autocomplete="off">
+          <div class="field">
+            <label for="add-kind">النوع</label>
+            <select id="add-kind"></select>
+          </div>
+          <div class="field" id="add-label-field" hidden>
+            <label for="add-label">الاسم</label>
+            <input id="add-label" type="text" maxlength="80" />
+          </div>
+          <div class="field grow">
+            <label for="add-value">القيمة</label>
+            <input id="add-value" type="text" dir="auto" maxlength="2000" required />
+          </div>
+          <button type="submit" class="primary">إضافة</button>
+        </form>
       </section>
 
-      <section id="sites" class="block" aria-labelledby="sites-h">
-        <div class="block-head">
-          <h2 id="sites-h">المواقع الدائمة</h2>
-        </div>
-
+      <section id="sites" class="view sub" aria-label="المواقع الدائمة" hidden>
         <section id="grant-box" class="grant" hidden>
           <p id="grant-text"></p>
           <button id="grant-btn" type="button" class="primary">منح الإذن</button>
