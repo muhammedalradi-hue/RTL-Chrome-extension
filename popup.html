@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <title>Mango Tools</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <img src="icons/on-32.png" alt="" width="20" height="20" />
+      <h1>Mango Tools</h1>
+    </header>
+
+    <p id="blocked" class="blocked" hidden>لا تعمل الأدوات على هذه الصفحة.</p>
+
+    <section aria-labelledby="forms-h">
+      <h2 id="forms-h">ملء النماذج</h2>
+      <button type="button" class="tool page-only" data-tool="fill">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h7M4 16h4" /><path d="M13 20l.6-2.9 6-6 2.3 2.3-6 6z" /></svg>
+        <span class="name">الملء السحري</span>
+        <kbd id="kbd-fill" dir="ltr" hidden></kbd>
+      </button>
+      <button type="button" class="tool page-only" data-tool="capture">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v10" /><path d="M8 10l4 4 4-4" /><path d="M5 19h14" /></svg>
+        <span class="name">الالتقاط السحري</span>
+      </button>
+    </section>
+
+    <section aria-labelledby="page-h">
+      <h2 id="page-h">أدوات الصفحة</h2>
+      <!-- الضغط على الاسم يصحّح هذه الصفحة مرة واحدة، والمفتاح يشغّله دائمًا على الموقع. -->
+      <div class="split">
+        <button type="button" id="rtl" class="tool page-only" data-tool="rtl">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6H8" /><path d="M20 12H4" /><path d="M20 18H10" /></svg>
+          <span class="name">تصحيح اتجاه النص العربي</span>
+        </button>
+        <button type="button" id="always" class="always page-only" role="switch" aria-checked="false" aria-label="تشغيل دائمًا على هذا الموقع" title="تشغيل دائمًا على هذا الموقع" data-tool="always">
+          <span class="switch" aria-hidden="true"></span>
+        </button>
+      </div>
+      <button type="button" class="tool page-only" data-tool="pdf">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M12 11v6" /><path d="M9 14l3 3 3-3" /></svg>
+        <span class="name">حفظ الصفحة PDF</span>
+      </button>
+    </section>
+
+    <footer>
+      <button type="button" class="tool" data-tool="settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10" /><path d="M18 7h2" /><circle cx="16" cy="7" r="2" /><path d="M4 17h4" /><path d="M12 17h8" /><circle cx="10" cy="17" r="2" /></svg>
+        <span class="name">الإعدادات</span>
+      </button>
+    </footer>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

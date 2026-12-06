@@ -1,8 +1,7 @@
-// أيقونة الإضافة تشغّل إصلاح RTL أو توقفه في التبويب الحالي فقط.
-// وقائمة الزر الأيمن على أيقونة الإضافة تتيح تثبيت الإصلاح دائمًا
-// على الموقع النشط، فيعمل تلقائيًا في كل مرة تُفتح فيها صفحاته.
-// كما تتيح حفظ الصفحة الحالية كما تظهر للمستخدم في ملف PDF بحجم الصفحة،
-// والإملاء بالصوت في أي حقل كتابة.
+// عامل الخدمة: لوحة الأيقونة (تصحيح الاتجاه، المواقع الدائمة، حفظ الصفحة PDF،
+// الملء والالتقاط السحريان)، وعناصر الزر الأيمن داخل الصفحة.
+
+importScripts("storage.js", "classify.js", "magic.js");
 
 const ICONS = {
   on: {
@@ -20,10 +19,9 @@ const ICONS = {
 };
 
 const STORAGE_KEY = "alwaysOnSites";
-const MENU_ALWAYS = "crtl-always-on-site";
-const MENU_MANAGE = "crtl-manage-sites";
-const MENU_PDF = "crtl-save-pdf";
 const MENU_PDF_PAGE = "crtl-save-pdf-page";
+const MENU_CAPTURE = "mango-capture";
+const MENU_FILL = "mango-fill";
 const SCRIPT_ID = "crtl-always-on";
 
 // ===== المواقع الدائمة =====
@@ -40,15 +38,8 @@ function patternFromUrl(url) {
   }
 }
 
-async function getSites() {
-  const data = await chrome.storage.local.get(STORAGE_KEY);
-  const list = data?.[STORAGE_KEY];
-  return Array.isArray(list) ? list.filter((p) => typeof p === "string") : [];
-}
-
-async function setSites(list) {
-  await chrome.storage.local.set({ [STORAGE_KEY]: [...new Set(list)] });
-}
+const getSites = () => MangoStore.getSites();
+const setSites = (list) => MangoStore.setSites(list);
 
 async function isAlwaysOn(url) {
   const pattern = patternFromUrl(url);
@@ -132,7 +123,7 @@ async function updateAction(enabled, tabId) {
     });
     await chrome.action.setTitle({
       ...target,
-      title: enabled ? "إيقاف إصلاح RTL" : "تشغيل إصلاح RTL",
+      title: enabled ? "Mango Tools: الاتجاه مصحّح" : "Mango Tools",
     });
     // الأيقونة الملوّنة تعني التشغيل والرمادية الإيقاف، فلا علامة فوقها.
     // النص الفارغ يمسح أيضًا شارة «PDF» بعد انتهاء الحفظ.
@@ -569,274 +560,21 @@ async function savePageAsPdf(tab) {
   }
 }
 
-// ===== الإملاء =====
-
-// الاختصار (أو «إملاء» في قائمة الزر الأيمن على حقل كتابة) يبدأ التسجيل،
-// ومرة ثانية توقفه فيُكتب ما قيل في الحقل. التسجيل والطلب إلى Gemini في
-// مستند خفي (offscreen.js)، والكتابة في الصفحة في dictate.js؛ هنا ننسق بينهما.
-
-const MENU_DICTATE = "crtl-dictate";
-const COMMAND_DICTATE = "dictate";
-const DICT_KEY = "dictKey";
-const DICT_LANG = "dictLang";
-// ما تعلّمه الإملاء عن الحساب: النموذج الذي نجح يُحفظ دائمًا، وأي تحسين
-// رفضته الواجهة يُترك حتى إغلاق المتصفح فقط، فلا يُفقد إلى الأبد برفض عابر.
-const DICT_MODEL = "dictModel";
-const DICT_TUNING = "dictTuning";
-
-const DICT_ERRORS = {
-  "mic-denied": "اسمح بالميكروفون من الإعدادات",
-  "mic-busy": "الميكروفون مشغول",
-  "mic-lost": "انقطع الميكروفون",
-  "mic-error": "تعذّر تشغيل الميكروفون",
-};
-
-// { session, tabId, frameId, phase: "starting" | "recording" | "busy" }
-let dict = null;
-let dictSession = 0;
-let offscreenCreating = null;
-
-async function ensureOffscreen() {
-  const contexts = await chrome.runtime.getContexts({ contextTypes: ["OFFSCREEN_DOCUMENT"] });
-  if (contexts.length) return;
-  if (!offscreenCreating) {
-    offscreenCreating = chrome.offscreen
-      .createDocument({
-        url: "offscreen.html",
-        reasons: ["USER_MEDIA"],
-        justification: "تسجيل الإملاء من الميكروفون",
-      })
-      .finally(() => (offscreenCreating = null));
-  }
-  await offscreenCreating;
-}
-
-async function closeOffscreen() {
-  // جلسة جديدة بدأت في الأثناء تستعمل المستند نفسه.
-  if (dict) return;
-  try {
-    await chrome.offscreen.closeDocument();
-  } catch (_) {}
-}
-
-function toOffscreen(msg) {
-  return chrome.runtime.sendMessage({ target: "offscreen", ...msg });
-}
-
-function toFrame(tabId, frameId, msg) {
-  return chrome.tabs.sendMessage(tabId, { type: "crtl-dict", ...msg }, { frameId }).catch(() => null);
-}
-
-function openDictationSettings() {
-  chrome.tabs.create({ url: chrome.runtime.getURL("options.html#dictation") });
-}
-
-// يحقن dictate.js ويعيد الإطار الذي فيه الحقل. الإطار العلوي إلزامي (فيه
-// الشريط)، وبقية الإطارات قد يرفض Chrome بعضها فلا يمنع ذلك الإملاء.
-async function prepareTab(tabId, frameHint) {
-  await chrome.scripting.executeScript({ target: { tabId }, files: ["dictate.js"] });
-  if (frameHint) {
-    try {
-      await chrome.scripting.executeScript({ target: { tabId, frameIds: [frameHint] }, files: ["dictate.js"] });
-      return frameHint;
-    } catch (_) {
-      return 0;
-    }
-  }
-  try {
-    await chrome.scripting.executeScript({ target: { tabId, allFrames: true }, files: ["dictate.js"] });
-  } catch (_) {}
-  let probes = [];
-  try {
-    probes = await chrome.scripting.executeScript({
-      target: { tabId, allFrames: true },
-      func: () => globalThis.__crtlDictProbe?.() ?? null,
-    });
-  } catch (_) {}
-  // الإطار العلوي يُعدّ مركّزًا أيضًا حين يكون المؤشر في إطار داخله، فنفضّل الداخلي.
-  const hit = probes
-    .filter((p) => p?.result?.focused && p.result.editable)
-    .sort((a, b) => (b.frameId || 0) - (a.frameId || 0))[0];
-  return hit?.frameId || 0;
-}
-
-async function startDictation(tab, frameHint) {
-  const stored = await chrome.storage.local.get([DICT_KEY, DICT_LANG, DICT_MODEL]);
-  const tuning = (await chrome.storage.session.get(DICT_TUNING))[DICT_TUNING] || {};
-  const key = String(stored[DICT_KEY] || "").trim();
-  if (!key) {
-    openDictationSettings();
-    return;
-  }
-
-  let frameId;
-  try {
-    frameId = await prepareTab(tab.id, frameHint);
-  } catch (_) {
-    // صفحة محمية مثل chrome:// أو متجر الإضافات
-    return;
-  }
-
-  const session = ++dictSession;
-  dict = { session, tabId: tab.id, frameId, phase: "starting" };
-  if (frameId) await toFrame(tab.id, frameId, { op: "begin", target: true });
-  await toFrame(tab.id, 0, { op: "begin", ui: true, target: frameId === 0 });
-
-  let res = null;
-  try {
-    await ensureOffscreen();
-    res = await toOffscreen({
-      type: "start",
-      session,
-      key,
-      lang: stored[DICT_LANG] === "en" ? "en" : "ar",
-      model: stored[DICT_MODEL] || null,
-      thinkingStep: tuning.thinkingStep,
-      compressed: tuning.compressed,
-    });
-  } catch (_) {}
-
-  if (dict?.session !== session) return;
-  if (!res?.ok) {
-    const error = res?.error || "mic-error";
-    await endDictation(DICT_ERRORS[error] || DICT_ERRORS["mic-error"]);
-    await closeOffscreen();
-    if (error === "mic-denied") openDictationSettings();
-    return;
-  }
-  dict.phase = "recording";
-}
-
-async function stopDictation() {
-  if (!dict || dict.phase !== "recording") return;
-  dict.phase = "busy";
-  toOffscreen({ type: "stop", session: dict.session }).catch(() => {});
-  await toFrame(dict.tabId, 0, { op: "busy" });
-}
-
-async function cancelDictation() {
-  if (!dict) return;
-  toOffscreen({ type: "cancel", session: dict.session }).catch(() => {});
-  await endDictation(null, true);
-  await closeOffscreen();
-}
-
-// يُنهي الجلسة في الصفحة: الحقل أولًا (فينسخ ما لم يُكتب)، ثم الشريط.
-async function endDictation(message, cancelled = false) {
-  const d = dict;
-  dict = null;
-  if (!d) return;
-  const res = await toFrame(d.tabId, d.frameId, { op: "end", target: true, cancelled });
-  if (!message && res?.copied === true) message = "نُسخ النص";
-  else if (!message && res?.copied === false) message = "تعذّرت الكتابة هنا";
-  await toFrame(d.tabId, 0, { op: "end", ui: true, message });
-}
-
-async function toggleDictation(tab, frameHint) {
-  if (!tab?.id) return;
-  if (dict) {
-    if (dict.tabId === tab.id && dict.phase === "recording") await stopDictation();
-    return;
-  }
-  await startDictation(tab, frameHint);
-}
-
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  // من الصفحة: زر الإيقاف أو الإلغاء في الشريط، أو Esc
-  if (msg?.type === "crtl-dict-stop" || msg?.type === "crtl-dict-cancel") {
-    if (!dict || sender?.tab?.id !== dict.tabId) return;
-    if (msg.type === "crtl-dict-stop") stopDictation();
-    else cancelDictation();
-    return;
-  }
-
-  // من المستند الخفي
-  if (msg?.target !== "background" || !dict || msg.session !== dict.session) return;
-  switch (msg.type) {
-    case "off-level":
-      toFrame(dict.tabId, 0, { op: "level", elapsed: msg.elapsed, level: msg.level });
-      break;
-    case "off-stopped":
-      // توقف من تلقاء نفسه (بلوغ الحد أو انقطاع الميكروفون)
-      if (dict.phase === "recording") stopDictation();
-      break;
-    case "off-text":
-      toFrame(dict.tabId, dict.frameId, { op: "text", piece: msg.piece });
-      break;
-    case "off-done":
-      if (msg.tuning) {
-        const { model, ...rest } = msg.tuning;
-        if (model) chrome.storage.local.set({ [DICT_MODEL]: model });
-        chrome.storage.session.set({ [DICT_TUNING]: rest });
-      }
-      endDictation(msg.error || (msg.reason && msg.reason !== "limit" ? DICT_ERRORS[msg.reason] : null)).then(
-        closeOffscreen
-      );
-      break;
-  }
-});
-
 chrome.commands.onCommand.addListener((command, tab) => {
-  if (command === COMMAND_DICTATE) toggleDictation(tab);
-});
-
-// الصفحة أُغلقت أو انتقلت: لا يُكتب شيء في مكان آخر.
-chrome.tabs.onRemoved.addListener((tabId) => {
-  if (dict?.tabId === tabId) cancelDictation();
-});
-
-chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-  if (dict?.tabId === tabId && changeInfo.status === "loading") cancelDictation();
+  if (command === "magic-fill") magicFill(tab);
 });
 
 // ===== قائمة الزر الأيمن =====
 
+// قائمة الأيقونة بالزر الأيمن تبقى قائمة Chrome المعتادة، والأدوات في اللوحة
+// التي تفتح بالضغط على الأيقونة. هنا عناصر الزر الأيمن داخل الصفحة فقط.
 function createMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({
-      id: MENU_ALWAYS,
-      title: "تشغيل دائمًا على هذا الموقع",
-      type: "checkbox",
-      checked: false,
-      contexts: ["action"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_PDF,
-      title: "حفظ الصفحة كملف PDF",
-      contexts: ["action"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_MANAGE,
-      title: "إدارة المواقع الدائمة…",
-      contexts: ["action"],
-    });
-    // نفس أداة PDF من قائمة الزر الأيمن داخل الصفحة نفسها
-    chrome.contextMenus.create({
-      id: MENU_PDF_PAGE,
-      title: "حفظ الصفحة كملف PDF (بحجم الصفحة)",
-      contexts: ["page"],
-    });
-    chrome.contextMenus.create({
-      id: MENU_DICTATE,
-      title: "إملاء",
-      contexts: ["editable"],
-    });
+    const menu = (id, title, contexts) => chrome.contextMenus.create({ id, title, contexts });
+    menu(MENU_FILL, "الملء السحري", ["page", "editable"]);
+    menu(MENU_CAPTURE, "الالتقاط السحري", ["page", "editable"]);
+    menu(MENU_PDF_PAGE, "حفظ الصفحة PDF", ["page"]);
   });
-}
-
-async function refreshMenuForTab(tab) {
-  let checked = false;
-  if (tab?.url) checked = await isAlwaysOn(tab.url);
-  try {
-    await chrome.contextMenus.update(MENU_ALWAYS, { checked });
-  } catch (_) {}
-}
-
-async function refreshMenuForActiveTab() {
-  try {
-    const [tab] = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
-    await refreshMenuForTab(tab);
-  } catch (_) {}
 }
 
 function openGrantPage(pattern) {
@@ -844,28 +582,17 @@ function openGrantPage(pattern) {
   chrome.tabs.create({ url });
 }
 
+// الإذن طلبته اللوحة نفسها (تحتاج لمسة المستخدم)، وهنا يُضاف الموقع.
 async function enableSite(pattern, tab) {
-  let granted = false;
-  try {
-    granted = await chrome.permissions.request({ origins: [pattern] });
-  } catch (_) {
-    // بعض إصدارات Chrome لا تسمح بطلب الإذن من عامل الخدمة مباشرة
-    granted = await hasOriginPermission(pattern);
-  }
-
-  if (!granted) {
-    try {
-      await chrome.contextMenus.update(MENU_ALWAYS, { checked: false });
-    } catch (_) {}
-    openGrantPage(pattern);
-    return;
-  }
-
+  if (!(await hasOriginPermission(pattern))) return false;
   const sites = await getSites();
-  sites.push(pattern);
-  await setSites(sites);
+  if (!sites.includes(pattern)) {
+    sites.push(pattern);
+    await setSites(sites);
+  }
   await syncRegistration();
   await applyToTab(tab?.id, true);
+  return true;
 }
 
 async function disableSite(pattern, tab) {
@@ -879,37 +606,70 @@ async function disableSite(pattern, tab) {
 }
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === MENU_MANAGE) {
-    chrome.runtime.openOptionsPage();
-    return;
-  }
-  if (info.menuItemId === MENU_PDF || info.menuItemId === MENU_PDF_PAGE) {
-    await savePageAsPdf(tab);
-    return;
-  }
-  if (info.menuItemId === MENU_DICTATE) {
-    await toggleDictation(tab, info.frameId);
-    return;
-  }
-  if (info.menuItemId !== MENU_ALWAYS) return;
-
-  const url = info.pageUrl || (await resolveTabUrl(tab));
-  const pattern = patternFromUrl(url);
-  if (!pattern) {
-    // صفحات محمية مثل chrome:// أو متجر الإضافات
-    try {
-      await chrome.contextMenus.update(MENU_ALWAYS, { checked: false });
-    } catch (_) {}
-    return;
-  }
-
-  if (info.checked) await enableSite(pattern, tab);
-  else await disableSite(pattern, tab);
+  if (info.menuItemId === MENU_PDF_PAGE) await savePageAsPdf(tab);
+  else if (info.menuItemId === MENU_FILL) await magicFill(tab);
+  else if (info.menuItemId === MENU_CAPTURE) await magicCapture(tab);
 });
 
-// ===== الضغط على الأيقونة =====
+// ===== لوحة الأيقونة =====
 
-chrome.action.onClicked.addListener(async (tab) => {
+// موقع طلبت اللوحة إذنه: إن أُغلقت اللوحة قبل أن تسمع الجواب نكمل نحن.
+let pendingSite = null;
+
+async function popupState(tabId, url) {
+  const pattern = patternFromUrl(url);
+  return {
+    pattern,
+    rtl: tabId != null && pattern ? await getTabState(tabId) : false,
+    always: pattern ? await isAlwaysOn(url) : false,
+  };
+}
+
+async function runTool(tool, tabId, pattern) {
+  let tab;
+  try {
+    tab = await chrome.tabs.get(tabId);
+  } catch (_) {
+    return;
+  }
+  switch (tool) {
+    case "rtl":
+      return toggleRtl(tab);
+    case "always-pending":
+      pendingSite = { pattern, tabId };
+      return;
+    case "always-on":
+      pendingSite = null;
+      return enableSite(pattern, tab);
+    case "always-off":
+      return disableSite(pattern, tab);
+    case "pdf":
+      return savePageAsPdf(tab);
+    case "fill":
+      return magicFill(tab);
+    case "capture":
+      return magicCapture(tab);
+  }
+}
+
+chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+  if (msg?.type === "mango-popup-state") {
+    popupState(msg.tabId, msg.url).then(sendResponse);
+    return true;
+  }
+  if (msg?.type !== "mango-run") return;
+  const run = runTool(msg.tool, msg.tabId, msg.pattern);
+  // الأدوات التي تغلق اللوحة لا تنتظر انتهاءها؛ المفاتيح تنتظر لتعرض الحالة الجديدة.
+  if (!msg.wait) {
+    sendResponse({ ok: true });
+    return;
+  }
+  run.then(() => popupState(msg.tabId, msg.url)).then(sendResponse);
+  return true;
+});
+
+// يقلب تصحيح الاتجاه في التبويب الحالي، من لوحة الأيقونة.
+async function toggleRtl(tab) {
   // لا نعتمد على tab.url؛ قد لا يرسله Chrome قبل منح activeTab بالكامل.
   // نحاول الحقن مباشرة، وسترفضه فقط الصفحات المحمية مثل chrome:// والمتجر.
   if (!tab?.id) return;
@@ -934,7 +694,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 
   await updateAction(result?.enabled === true, tab.id);
-});
+}
 
 // ===== رسائل سكربت المحتوى =====
 
@@ -958,7 +718,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.status === "loading") {
     const on = url ? await isAlwaysOn(url) : false;
     await updateAction(on, tabId);
-    if (tab?.active) await refreshMenuForTab({ ...tab, url });
     return;
   }
 
@@ -971,8 +730,6 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   }
 });
 
-chrome.tabs.onActivated.addListener(() => refreshMenuForActiveTab());
-chrome.windows?.onFocusChanged?.addListener(() => refreshMenuForActiveTab());
 
 // إن سحب المستخدم الإذن من إعدادات Chrome نُسقط الموقع من القائمة
 chrome.permissions.onRemoved.addListener(async (permissions) => {
@@ -982,28 +739,35 @@ chrome.permissions.onRemoved.addListener(async (permissions) => {
   const kept = sites.filter((p) => !removed.includes(p));
   if (kept.length !== sites.length) await setSites(kept);
   await syncRegistration();
-  await refreshMenuForActiveTab();
 });
 
 // إن مُنح إذن موقع من صفحة الإعدادات نحدّث التسجيل فورًا
-chrome.permissions.onAdded.addListener(async () => {
+chrome.permissions.onAdded.addListener(async (permissions) => {
+  const site = pendingSite;
+  if (site && permissions?.origins?.includes(site.pattern)) {
+    pendingSite = null;
+    try {
+      await enableSite(site.pattern, await chrome.tabs.get(site.tabId));
+    } catch (_) {}
+  }
   await syncRegistration();
   await applyToOpenTabs();
 });
 
 chrome.storage.onChanged.addListener((changes, area) => {
-  if (area !== "local" || !changes[STORAGE_KEY]) return;
+  if (area !== "sync" || !changes[STORAGE_KEY]) return;
   syncRegistration().then(applyToOpenTabs);
-  refreshMenuForActiveTab();
 });
 
 chrome.runtime.onInstalled.addListener(() => {
+  MangoStore.migrateToSync().catch(() => {});
   createMenus();
   updateAction(false);
   syncRegistration().then(applyToOpenTabs);
 });
 
 chrome.runtime.onStartup.addListener(() => {
+  MangoStore.migrateToSync().catch(() => {});
   createMenus();
   updateAction(false);
   syncRegistration().then(applyToOpenTabs);

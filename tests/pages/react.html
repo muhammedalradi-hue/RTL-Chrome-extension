@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Apply</title>
+<script src="/node_modules/react/umd/react.development.js"></script>
+<script src="/node_modules/react-dom/umd/react-dom.development.js"></script>
+</head>
+<body><div id="root"></div>
+<script>
+const h = React.createElement;
+function App() {
+  const [s, set] = React.useState({ first: "", last: "", email: "", nat: "", agree: false });
+  const on = (k) => (e) => set({ ...s, [k]: e.target.type === "checkbox" ? e.target.checked : e.target.value });
+  return h("form", { onSubmit: (e) => { e.preventDefault(); window.submitted = true; } },
+    h("label", { htmlFor: "first" }, "First name"), h("input", { id: "first", value: s.first, onChange: on("first"), autoComplete: "given-name" }),
+    h("label", { htmlFor: "last" }, "Last name"), h("input", { id: "last", value: s.last, onChange: on("last") }),
+    h("label", { htmlFor: "em" }, "Email"), h("input", { id: "em", value: s.email, onChange: on("email") }),
+    h("label", { htmlFor: "nat" }, "Nationality"),
+    h("select", { id: "nat", value: s.nat, onChange: on("nat") }, h("option", { value: "" }, "Choose"), h("option", { value: "eg" }, "Egyptian"), h("option", { value: "sa" }, "Saudi")),
+    h("output", { id: "state" }, JSON.stringify(s)),
+    h("button", { type: "submit" }, "Submit"));
+}
+ReactDOM.createRoot(document.getElementById("root")).render(h(App));
+</script>
+</body>
+</html>

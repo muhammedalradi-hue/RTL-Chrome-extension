@@ -4,67 +4,108 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>إعدادات Mango Tools</title>
+    <meta name="description" content="إعدادات Mango Tools: ملء النماذج وأدوات الصفحة." />
     <link rel="stylesheet" href="options.css" />
   </head>
   <body>
+    <header class="top">
+      <div class="top-in">
+        <a id="back" class="back" href="#" aria-label="رجوع" title="رجوع" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>
+        </a>
+        <img id="logo" class="logo" src="icons/on-128.png" alt="" width="28" height="28" />
+        <h1 id="title">Mango Tools</h1>
+      </div>
+    </header>
+
     <main class="wrap">
-      <h1><img class="logo" src="icons/on-128.png" alt="" width="28" height="28" />Mango Tools</h1>
-
-      <section id="dictation" class="block">
-        <h2>الإملاء</h2>
-
-        <div class="field">
-          <label for="dict-key">مفتاح Gemini</label>
-          <div class="secret" dir="ltr">
-            <input id="dict-key" type="password" dir="ltr" autocomplete="off" spellcheck="false" />
-            <button id="dict-key-eye" type="button" class="eye" aria-label="إظهار المفتاح" title="إظهار المفتاح">
-              <svg class="eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
-                <circle cx="12" cy="12" r="3" />
-              </svg>
-              <svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
-                <path d="M3 3l18 18" />
-                <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4" />
-                <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
-              </svg>
-            </button>
+      <div id="home" class="view">
+        <section id="forms" class="block" aria-labelledby="forms-h">
+          <h2 id="forms-h" class="with-ico"><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M4 11h7M4 16h4" /><path d="M13 20l.6-2.9 6-6 2.3 2.3-6 6z" /></svg>ملء النماذج</h2>
+          <ul class="menu">
+            <li>
+              <a href="#profile" class="go">
+                <span class="go-name">الملف الشخصي</span>
+                <span id="profile-state" class="go-state"></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </a>
+            </li>
+          </ul>
+          <div class="rows">
+            <div class="row">
+              <span class="row-name">اختصار الملء</span>
+              <kbd id="shortcut-fill" dir="ltr"></kbd>
+              <button id="shortcut-fill-btn" type="button">تغيير</button>
+            </div>
           </div>
-        </div>
+          <div id="gemini" class="field key-field">
+            <label for="gemini-key">مفتاح Gemini</label>
+            <div class="secret" dir="ltr">
+              <input id="gemini-key" type="password" dir="ltr" autocomplete="off" spellcheck="false" />
+              <button id="gemini-key-eye" type="button" class="eye" aria-label="إظهار المفتاح" title="إظهار المفتاح">
+                <svg class="eye-show" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+                <svg class="eye-hide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden>
+                  <path d="M3 3l18 18" />
+                  <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-3.2 4.1M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4" />
+                  <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
+                </svg>
+              </button>
+            </div>
+          </div>
 
-        <div class="field">
-          <label for="dict-lang">اللغة</label>
-          <select id="dict-lang">
-            <option value="ar">العربية</option>
-            <option value="en">English</option>
-          </select>
-        </div>
-
-        <div class="row">
-          <span class="row-name">الميكروفون</span>
-          <span id="mic-state" class="state"></span>
-          <button id="mic-btn" type="button" hidden>السماح بالميكروفون</button>
-        </div>
-        <p id="mic-denied" class="error" hidden>اسمح به من إعدادات الموقع في Chrome.</p>
-
-        <div class="row">
-          <span class="row-name">الاختصار</span>
-          <kbd id="shortcut" dir="ltr"></kbd>
-          <button id="shortcut-btn" type="button">تغيير</button>
-        </div>
-      </section>
-
-      <section class="block">
-        <h2>المواقع الدائمة</h2>
-
-        <section id="grant-box" class="grant" hidden>
-          <p id="grant-text"></p>
-          <button id="grant-btn" type="button" class="primary">منح الإذن وتثبيت الموقع</button>
         </section>
 
-        <ul id="sites" class="sites"></ul>
-        <p id="empty" class="empty" hidden>لا توجد مواقع دائمة بعد.</p>
+        <section id="page-tools" class="block" aria-labelledby="page-tools-h">
+          <h2 id="page-tools-h" class="with-ico"><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M16 13H8" /><path d="M16 17h-5" /></svg>أدوات الصفحة</h2>
+          <ul class="menu">
+            <li>
+              <a href="#sites" class="go">
+                <span class="go-name">المواقع الدائمة</span>
+                <span id="sites-state" class="go-state"></span>
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6" /></svg>
+              </a>
+            </li>
+          </ul>
+        </section>
+
+      </div>
+
+      <section id="profile" class="view sub" aria-label="الملف الشخصي" hidden>
+        <ul id="entries" class="list"></ul>
+        <p id="entries-empty" class="empty" hidden>لا بيانات بعد.</p>
+
+        <form id="add-form" class="add" autocomplete="off">
+          <div class="field">
+            <label for="add-kind">النوع</label>
+            <select id="add-kind"></select>
+          </div>
+          <div class="field" id="add-label-field" hidden>
+            <label for="add-label">الاسم</label>
+            <input id="add-label" type="text" maxlength="80" />
+          </div>
+          <div class="field grow">
+            <label for="add-value">القيمة</label>
+            <input id="add-value" type="text" dir="auto" maxlength="2000" required />
+          </div>
+          <button type="submit" class="primary">إضافة</button>
+        </form>
+      </section>
+
+      <section id="sites" class="view sub" aria-label="المواقع الدائمة" hidden>
+        <section id="grant-box" class="grant" hidden>
+          <p id="grant-text"></p>
+          <button id="grant-btn" type="button" class="primary">منح الإذن</button>
+        </section>
+
+        <ul id="site-list" class="list"></ul>
+        <p id="empty" class="empty" hidden>لا مواقع دائمة بعد.</p>
       </section>
     </main>
+    <script src="storage.js"></script>
+    <script src="classify.js"></script>
     <script src="options.js"></script>
   </body>
 </html>

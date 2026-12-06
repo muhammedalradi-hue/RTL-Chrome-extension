@@ -1,12 +1,22 @@
 {
   "manifest_version": 3,
   "name": "Mango Tools",
-  "version": "1.6.1",
-  "description": "إصلاح اتجاه ومحاذاة النص العربي بنقرة واحدة، والإملاء بالصوت في أي حقل كتابة، وحفظ الصفحة كما تراها في ملف PDF بحجم الصفحة.",
-  "permissions": ["activeTab", "scripting", "contextMenus", "storage", "debugger", "downloads", "offscreen"],
-  "optional_host_permissions": ["*://*/*"],
+  "version": "1.7.0",
+  "description": "تصحيح اتجاه النص العربي في أي صفحة، وملء النماذج من ملفك الشخصي، وحفظ الصفحة PDF بحجمها.",
+  "permissions": [
+    "activeTab",
+    "scripting",
+    "contextMenus",
+    "storage",
+    "debugger",
+    "downloads"
+  ],
+  "optional_host_permissions": [
+    "*://*/*"
+  ],
   "action": {
-    "default_title": "تشغيل إصلاح RTL",
+    "default_title": "Mango Tools",
+    "default_popup": "popup.html",
     "default_icon": {
       "16": "icons/off-16.png",
       "32": "icons/off-32.png",
@@ -15,11 +25,8 @@
     }
   },
   "commands": {
-    "dictate": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+Space"
-      },
-      "description": "إملاء"
+    "magic-fill": {
+      "description": "الملء السحري"
     }
   },
   "options_ui": {
