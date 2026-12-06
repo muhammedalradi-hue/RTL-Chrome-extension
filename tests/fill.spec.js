@@ -33,6 +33,7 @@ function copyExtension() {
     if (/\.(js|html|css|json)$/.test(f) && !/^(package|playwright)/.test(f)) fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   }
   fs.cpSync(path.join(ROOT, "icons"), path.join(dir, "icons"), { recursive: true });
+  fs.cpSync(path.join(ROOT, "_locales"), path.join(dir, "_locales"), { recursive: true });
   const m = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8"));
   m.host_permissions = ["http://127.0.0.1/*"];
   fs.writeFileSync(path.join(dir, "manifest.json"), JSON.stringify(m));

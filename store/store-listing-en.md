@@ -1,6 +1,6 @@
 # Store listing, English
 
-Matches version 1.7.0. Paste the text between the rules into **Description** for the English locale. Images: `store/images/en/`.
+Matches version 1.7.1. The store shows this listing for English once the package carries `_locales/en`. Paste the text between the rules into **Description** for English. Images: `store/images/en/`.
 
 ## Short description
 

@@ -1,6 +1,6 @@
 # نص صفحة المتجر (Store listing)
 
-يطابق النسخة 1.7.0. الوصف القصير هو `description` في `manifest.json` (حده 132 حرفًا)،
+يطابق النسخة 1.7.1. الوصف القصير هو `description` في `manifest.json` (حده 132 حرفًا)،
 والطويل يُلصق كما هو في حقل **Description** في لوحة مطوّر Chrome Web Store.
 الصور في `store/images/ar/` و`store/images/en/`، والنص الإنجليزي في `store-listing-en.md`.
 

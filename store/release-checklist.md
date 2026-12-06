@@ -21,6 +21,7 @@
 4. **Submit for review**. أبقِ خيار النشر التلقائي بعد المراجعة مفعّلًا
    إن أردت النشر فور القبول.
 
+- **1.7.1 (صفحة متجر بالعربية والإنجليزية):** أُضيف `_locales` (العربية أساسية)، فيظهر في **Store listing** اختيار اللغة: العربية من `store-listing-ar.md` وصور `images/ar/`، والإنجليزية من `store-listing-en.md` وصور `images/en/`.
 - **1.7.0 (الملء والالتقاط، وحذف الإملاء):** حُذفت صلاحية `offscreen` واختصار الإملاء. في **Privacy practices** ← Data usage
   علّم «Personally identifiable information» (مخزّنة في متصفح المستخدم فقط)، وألغِ «User activity: voice input»،
   وحدّث نص التبرير من `permission-justifications.md`. وارفع الصور من `store/images/ar/` و`store/images/en/`

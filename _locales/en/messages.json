@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Mango Tools" },
+  "description": { "message": "Fix Arabic text direction on any page, fill forms from your profile, and save the page as a full-length PDF." },
+  "magicFill": { "message": "Magic fill" }
+}

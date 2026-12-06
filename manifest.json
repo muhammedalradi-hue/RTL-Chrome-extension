@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Mango Tools",
-  "version": "1.7.0",
-  "description": "تصحيح اتجاه النص العربي في أي صفحة، وملء النماذج من ملفك الشخصي، وحفظ الصفحة PDF بحجمها.",
+  "name": "__MSG_name__",
+  "version": "1.7.1",
+  "description": "__MSG_description__",
+  "default_locale": "ar",
   "permissions": [
     "activeTab",
     "scripting",
@@ -26,7 +27,7 @@
   },
   "commands": {
     "magic-fill": {
-      "description": "الملء السحري"
+      "description": "__MSG_magicFill__"
     }
   },
   "options_ui": {

@@ -7,7 +7,7 @@ VERSION=$(node -p "require('./manifest.json').version")
 OUT="release/mango-tools-${VERSION}.zip"
 mkdir -p release
 rm -f "$OUT"
-FILES=(manifest.json background.js storage.js classify.js magic.js fill.js panel.js content.js content.css options.html options.css options.js popup.html popup.css popup.js icons)
+FILES=(manifest.json background.js storage.js classify.js magic.js fill.js panel.js content.js content.css options.html options.css options.js popup.html popup.css popup.js icons _locales)
 if command -v zip >/dev/null; then
   zip -q -X -r "$OUT" "${FILES[@]}" -x '*.DS_Store' '*/.*'
 else
