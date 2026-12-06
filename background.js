@@ -800,7 +800,7 @@ function createMenus() {
     menu(MENU_FILL_ACTION, "الملء السحري", ["action"], { parentId: GROUP_FORMS });
     menu(MENU_CAPTURE_ACTION, "الالتقاط السحري", ["action"], { parentId: GROUP_FORMS });
     menu(GROUP_PAGE, "أدوات الصفحة", ["action"]);
-    menu(MENU_RTL, "اتجاه النص العربي", ["action"], { parentId: GROUP_PAGE });
+    menu(MENU_RTL, "تصحيح اتجاه النص العربي", ["action"], { parentId: GROUP_PAGE });
     menu(MENU_ALWAYS, "تشغيل دائمًا على هذا الموقع", ["action"], { parentId: GROUP_PAGE, type: "checkbox", checked: false });
     menu("sep-page", "", ["action"], { parentId: GROUP_PAGE, type: "separator" });
     menu(MENU_PDF, "حفظ الصفحة PDF", ["action"], { parentId: GROUP_PAGE });
